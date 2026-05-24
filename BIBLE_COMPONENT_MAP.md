@@ -392,13 +392,44 @@ Handles inline markdown within a line:
 | `text` | Plain description with formatting toolbar | `content` |
 | `photo` | Image with caption and layout choice | `url`, `caption`, `description`, `layout` |
 | `htext` | Section block: optional heading + aligned body | `heading`, `content`, `align` |
-| `pagebreak` | Visual spacer — breathing room between sections | *(none)* |
+| `pagebreak` | Variable-height spacer between sections | `size` (`sm`/`md`/`lg`/`xl`) |
+| `sticker` | Positioned transparent-PNG cutouts + optional text in a fixed-height frame | `height`, `heading`, `content`, `align`, `items[]` |
 
 ### `htext` — Section Block
-Created by "+ Section" in the add-field strip. The **heading** is displayed large and serif in read mode. **Alignment** (Left / Center / Right) applies to both the heading and body text in read mode. The three alignment buttons use `data-align` attributes; `setBlockAlign(btn)` toggles the `.active` class.
+Created by "+ Section" in the add-field strip. The **heading** is displayed large and serif in read mode. **Alignment** (Left / Center / Right) applies to both heading and body text. Three alignment buttons carry `data-align`; `setBlockAlign(btn)` scopes the toggle to `.page-block-align` (not the whole block — critical when sticker items also use button groups).
 
-### `pagebreak` — Page Break
-Created by "+ Page Break". In the modal it shows as a dashed line. In read mode it renders as 72px of vertical space with a faint gold line — invisible but felt as a breath between sections.
+### `pagebreak` — Page Break (with size)
+Created by "+ Page Break". Shows as a dashed line in the modal. In read mode it renders as a breathing space whose height is controlled by the S / M / L / XL selector:
+
+| Size key | Read-mode height |
+|---|---|
+| `sm` | 32 px |
+| `md` | 72 px (default) |
+| `lg` | 120 px |
+| `xl` | 180 px |
+
+The `.pb-size-btn` toggle is scoped via `setPbSize(btn)` → `btn.closest('.pb-size-row')`.
+
+### `sticker` — Sticker Frame
+Created by "+ Sticker Frame". A `position:relative; overflow:hidden` container that holds:
+1. **Height selector** — S (220 px) / M (360 px) / L (500 px) / Full (100 vh). Uses `.pb-size-btn` + `setSfHeight(btn)`.
+2. **Optional heading + body text** — same pattern as `htext`; alignment stored in `align`.
+3. **Sticker items** — each item is a transparent PNG/WebP (URL or base64 local file) with:
+   - **Position** — 9-point grid (tl/tc/tr/ml/mc/mr/bl/bc/br) picked via `.pos-grid` / `setStickerPos(btn)`
+   - **Size** — XS=12% / S=22% / M=32% / L=45% / XL=60% of frame width, stored in `.sticker-ctrl-row[data-ctrl="size"]`
+   - **Layer** — `behind` (z-index 0) or `above` (z-index 2), stored in `.sticker-ctrl-row[data-ctrl="layer"]`
+
+**Read-mode rendering order:** behind-stickers → text overlay (z-index 1) → above-stickers.
+
+**CSS classes:** `.read-sticker-frame.size-{sm|md|lg|fill}`, `.read-sticker-item.pos-{tl…br}.sz-{xs…xl}.layer-{behind|above}`.
+
+**`addStickerItem(blockEl, data)`** — builds one sticker row in the `.sticker-items-list`. Called from the "+ Add Sticker Image" button and during `addPageBlock()` restore. Uses `data-ctrl` attributes on each `.sticker-ctrl-row` so `collectPages()` can reliably query the active Size and Layer values independently.
+
+**`collectPages()` sticker case** queries:
+```js
+row.querySelector('.sticker-ctrl-row[data-ctrl="size"]  .sticker-ctrl-btn.active').dataset.val
+row.querySelector('.sticker-ctrl-row[data-ctrl="layer"] .sticker-ctrl-btn.active').dataset.val
+```
 
 ---
 

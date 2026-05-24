@@ -651,6 +651,88 @@
     .read-text-block.align-center { text-align: center; }
     .read-text-block.align-right  { text-align: right; }
 
+    /* ── PAGE BREAK: SIZE SELECTOR ── */
+    /* Mirrors .page-align-btn styling so controls feel visually unified */
+    .pb-size-row { display:flex; align-items:center; gap:5px; margin-top:6px; }
+    .pb-size-btn {
+      padding:3px 9px; border-radius:5px; border:1px solid var(--border);
+      background:var(--surface); color:var(--text-muted); font-size:11px;
+      cursor:pointer; transition:background .15s,color .15s;
+    }
+    .pb-size-btn.active { background:var(--gold); color:#1a1008; border-color:var(--gold); }
+
+    /* ── STICKER FRAME: EDIT-MODAL CONTROLS ── */
+    .sticker-items-list { margin-top:8px; display:flex; flex-direction:column; gap:6px; }
+    .sticker-item-row {
+      border:1px solid var(--border); border-radius:7px;
+      padding:8px 10px; background:rgba(0,0,0,.2);
+    }
+    .sticker-item-header {
+      display:flex; align-items:center; justify-content:space-between; margin-bottom:7px;
+    }
+    .sticker-item-label { font-size:11px; color:var(--text-muted); }
+    .sticker-item-rm {
+      background:none; border:none; color:var(--text-muted); font-size:16px;
+      cursor:pointer; padding:0 2px; line-height:1;
+    }
+    .sticker-ctrl-row { display:flex; align-items:center; gap:5px; margin-bottom:6px; flex-wrap:wrap; }
+    .sticker-ctrl-label { font-size:11px; color:var(--text-muted); min-width:40px; }
+    .sticker-ctrl-btn {
+      padding:3px 8px; border-radius:5px; border:1px solid var(--border);
+      background:var(--surface); color:var(--text-muted); font-size:11px;
+      cursor:pointer; transition:background .15s,color .15s;
+    }
+    .sticker-ctrl-btn.active { background:var(--gold); color:#1a1008; border-color:var(--gold); }
+    /* 3×3 arrow-grid for choosing which corner/edge/center a sticker sits at */
+    .pos-grid {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:3px; width:84px; margin-top:4px;
+    }
+    .pos-btn {
+      padding:4px; border-radius:4px; border:1px solid var(--border);
+      background:var(--surface); color:var(--text-muted); font-size:14px;
+      cursor:pointer; text-align:center; transition:background .15s;
+    }
+    .pos-btn.active { background:var(--gold); color:#1a1008; border-color:var(--gold); }
+    .add-sticker-btn {
+      margin-top:8px; padding:5px 12px; border-radius:6px; border:1px dashed var(--border);
+      background:none; color:var(--text-muted); font-size:12px; cursor:pointer;
+      width:100%; transition:border-color .15s,color .15s;
+    }
+    .add-sticker-btn:hover { border-color:var(--gold); color:var(--gold); }
+
+    /* ── STICKER FRAME: READ MODE ── */
+    /* The frame is a fixed-height relative container; stickers are absolute children.
+       Text overlay sits at z-index 1, stickers at 0 (behind) or 2 (above). */
+    .read-sticker-frame {
+      position:relative; width:100%; overflow:hidden; background:transparent;
+    }
+    .read-sticker-frame.size-sm   { height:220px; }
+    .read-sticker-frame.size-md   { height:360px; }
+    .read-sticker-frame.size-lg   { height:500px; }
+    .read-sticker-frame.size-fill { height:100vh; }
+    .read-sticker-text {
+      position:relative; z-index:1; padding:32px 40px; pointer-events:none;
+    }
+    .read-sticker-item { position:absolute; object-fit:contain; height:auto; }
+    /* 9-point grid positions */
+    .read-sticker-item.pos-tl { top:5%;    left:5%;                               }
+    .read-sticker-item.pos-tc { top:5%;    left:50%;  transform:translateX(-50%); }
+    .read-sticker-item.pos-tr { top:5%;    right:5%;  left:auto;                  }
+    .read-sticker-item.pos-ml { top:50%;   left:5%;   transform:translateY(-50%); }
+    .read-sticker-item.pos-mc { top:50%;   left:50%;  transform:translate(-50%,-50%); }
+    .read-sticker-item.pos-mr { top:50%;   right:5%;  left:auto; transform:translateY(-50%); }
+    .read-sticker-item.pos-bl { bottom:5%; top:auto;  left:5%;                    }
+    .read-sticker-item.pos-bc { bottom:5%; top:auto;  left:50%;  transform:translateX(-50%); }
+    .read-sticker-item.pos-br { bottom:5%; top:auto;  right:5%;  left:auto;       }
+    /* Width as % of frame — keeps stickers proportional at any frame height */
+    .read-sticker-item.sz-xs  { width:12%; }
+    .read-sticker-item.sz-sm  { width:22%; }
+    .read-sticker-item.sz-md  { width:32%; }
+    .read-sticker-item.sz-lg  { width:45%; }
+    .read-sticker-item.sz-xl  { width:60%; }
+    .read-sticker-item.layer-behind { z-index:0; }
+    .read-sticker-item.layer-above  { z-index:2; }
+
     /* ── RESPONSIVE ── */
     @media (max-width:640px) {
       header { padding:0 16px; gap:10px; }
@@ -860,6 +942,7 @@
       <button class="add-field-chip add-page-chip" onclick="addPageBlock('photo')">+ Photo</button>
       <button class="add-field-chip add-page-chip" onclick="addPageBlock('htext')">+ Section</button>
       <button class="add-field-chip add-page-chip" onclick="addPageBlock('pagebreak')">+ Page Break</button>
+      <button class="add-field-chip add-page-chip" onclick="addPageBlock('sticker')">+ Sticker Frame</button>
       <button class="add-field-chip" id="chip-links" onclick="showOptField('links')">Links</button>
     </div>
 
@@ -1300,8 +1383,20 @@ function expandPanel(p, sections) {
     </div>` : '';
 
   const pagesSections = getCardPages(p).map((pg, i) => {
-    if (pg.type === 'pagebreak')
-      return '<div style="height:18px"></div>';
+    if (pg.type === 'pagebreak') {
+      // Scale expand-panel spacing proportionally to read-mode height (compressed for compact panel)
+      const pbH = { sm:8, md:14, lg:22, xl:32 }[pg.size || 'md'] || 14;
+      return `<div style="height:${pbH}px"></div>`;
+    }
+    if (pg.type === 'sticker') {
+      const firstImg = (pg.items || []).find(it => it.url);
+      return `<div class="expand-section" style="padding:6px 10px">
+        ${firstImg ? `<img class="expand-image" src="${esc(firstImg.url)}" alt="sticker"
+            style="max-height:100px;object-fit:contain;display:block;margin-bottom:6px" />` : ''}
+        ${pg.heading ? `<h4 style="font-size:14px;color:var(--deep);margin-bottom:5px">${esc(pg.heading)}</h4>` : ''}
+        ${pg.content ? `<p>${esc(pg.content)}</p>` : ''}
+      </div>`;
+    }
     if (pg.type === 'htext' && (pg.heading || pg.content)) {
       const alignStyle = pg.align === 'center' ? 'text-align:center'
                        : pg.align === 'right'  ? 'text-align:right' : '';
@@ -1487,7 +1582,36 @@ function buildReadHtml(p) {
   for (var pi = 0; pi < pages.length; pi++) {
     var pg = pages[pi];
     if (pg.type === 'pagebreak') {
-      html += '<div class="read-page-break"><div class="read-page-break-line"></div></div>';
+      // S=32px M=72px L=120px XL=180px — height is inline-overridden on the existing class
+      var pbHeights = { sm:'32px', md:'72px', lg:'120px', xl:'180px' };
+      var pbH = pbHeights[pg.size || 'md'] || '72px';
+      html += '<div class="read-page-break" style="height:' + pbH + '"><div class="read-page-break-line"></div></div>';
+    } else if (pg.type === 'sticker') {
+      // Frame: behind-stickers → text overlay (z-index 1) → above-stickers
+      var sfHCls    = 'size-' + (pg.height || 'md');
+      var sfAlignCls = pg.align === 'center' ? ' align-center'
+                     : pg.align === 'right'  ? ' align-right' : '';
+      html += '<div class="read-sticker-frame ' + sfHCls + '">';
+      // Layer: behind — rendered before text so z-index works without explicit stacking contexts
+      (pg.items || []).forEach(function(it) {
+        if (!it.url || it.layer !== 'behind') return;
+        html += '<img class="read-sticker-item pos-' + it.pos + ' sz-' + it.size +
+                ' layer-behind" src="' + esc(it.url) + '" alt="" />';
+      });
+      // Text overlay (only if heading or content exists)
+      if (pg.heading || pg.content) {
+        html += '<div class="read-sticker-text read-text-block' + sfAlignCls + '">';
+        if (pg.heading) html += '<div class="read-block-heading">' + esc(pg.heading) + '</div>';
+        html += markdownToHtml(pg.content || '');
+        html += '</div>';
+      }
+      // Layer: above
+      (pg.items || []).forEach(function(it) {
+        if (!it.url || it.layer !== 'above') return;
+        html += '<img class="read-sticker-item pos-' + it.pos + ' sz-' + it.size +
+                ' layer-above" src="' + esc(it.url) + '" alt="" />';
+      });
+      html += '</div>';
     } else if (pg.type === 'htext' && (pg.heading || pg.content)) {
       var alignCls = pg.align === 'center' ? ' align-center'
                    : pg.align === 'right'  ? ' align-right' : '';
@@ -1718,9 +1842,17 @@ function addPageBlock(type, data = {}) {
       <textarea class="page-textarea" placeholder="Write your description… (**bold**, <u>underline</u>, - bullet)">${esc(data.content || '')}</textarea>`;
 
   } else if (type === 'pagebreak') {
-    // Visual-only block — just inserts breathing room in read mode
+    // Size selector controls vertical breathing room: S=32px M=72px L=120px XL=180px in read mode
+    const pbSize = data.size || 'md';
     div.innerHTML = `
       ${hdr('Page Break')}
+      <div class="pb-size-row">
+        <span style="font-size:11px;color:var(--text-muted)">Size:</span>
+        <button class="pb-size-btn ${pbSize==='sm'?'active':''}" data-size="sm"  type="button" onclick="setPbSize(this)">S</button>
+        <button class="pb-size-btn ${pbSize==='md'?'active':''}" data-size="md"  type="button" onclick="setPbSize(this)">M</button>
+        <button class="pb-size-btn ${pbSize==='lg'?'active':''}" data-size="lg"  type="button" onclick="setPbSize(this)">L</button>
+        <button class="pb-size-btn ${pbSize==='xl'?'active':''}" data-size="xl"  type="button" onclick="setPbSize(this)">XL</button>
+      </div>
       <div class="page-break-divider"></div>`;
 
   } else if (type === 'htext') {
@@ -1744,6 +1876,33 @@ function addPageBlock(type, data = {}) {
         <button class="page-toolbar-btn" type="button" onclick="applyFormat(this,'bullet')" title="Bullet list">•</button>
       </div>
       <textarea class="page-textarea" placeholder="Body text… (**bold**, <u>underline</u>, - bullet)">${esc(data.content || '')}</textarea>`;
+
+  } else if (type === 'sticker') {
+    // Frame: relative container holding absolutely-positioned transparent-PNG stickers + optional text overlay
+    const sfHeight = data.height || 'md';
+    const sfAlign  = data.align  || 'left';
+    div.innerHTML = `
+      ${hdr('Sticker Frame')}
+      <div class="pb-size-row" style="margin-bottom:8px">
+        <span style="font-size:11px;color:var(--text-muted)">Height:</span>
+        <button class="pb-size-btn ${sfHeight==='sm'  ?'active':''}" data-size="sm"   type="button" onclick="setSfHeight(this)">S</button>
+        <button class="pb-size-btn ${sfHeight==='md'  ?'active':''}" data-size="md"   type="button" onclick="setSfHeight(this)">M</button>
+        <button class="pb-size-btn ${sfHeight==='lg'  ?'active':''}" data-size="lg"   type="button" onclick="setSfHeight(this)">L</button>
+        <button class="pb-size-btn ${sfHeight==='fill'?'active':''}" data-size="fill" type="button" onclick="setSfHeight(this)">Full</button>
+      </div>
+      <div class="pb-row">
+        <label class="pb-label">Heading</label>
+        <input type="text" class="htext-heading" placeholder="Frame heading (optional)…" value="${esc(data.heading || '')}" />
+      </div>
+      <div class="page-block-align">
+        <span class="page-block-align-label">Align</span>
+        <button class="page-align-btn ${sfAlign==='left'  ?'active':''}" data-align="left"   onclick="setBlockAlign(this)">← Left</button>
+        <button class="page-align-btn ${sfAlign==='center'?'active':''}" data-align="center" onclick="setBlockAlign(this)">⊡ Center</button>
+        <button class="page-align-btn ${sfAlign==='right' ?'active':''}" data-align="right"  onclick="setBlockAlign(this)">Right →</button>
+      </div>
+      <textarea class="page-textarea" placeholder="Frame body text… (optional)">${esc(data.content || '')}</textarea>
+      <div class="sticker-items-list"></div>
+      <button class="add-sticker-btn" type="button" onclick="addStickerItem(this.closest('.page-block'))">＋ Add Sticker Image</button>`;
 
   } else {
     // Photo block
@@ -1781,6 +1940,13 @@ function addPageBlock(type, data = {}) {
   }
 
   container.appendChild(div);
+
+  // Restore sticker items for existing data — must happen after appendChild so the
+  // .sticker-items-list node is live in the document
+  if (type === 'sticker' && data.items && data.items.length) {
+    data.items.forEach(item => addStickerItem(div, item));
+  }
+
   initPageDrag(div);
   updatePagesSectionVisibility();
 }
@@ -1849,9 +2015,133 @@ function initPageDrag(block) {
 // ── ALIGNMENT TOGGLE FOR SECTION BLOCKS ──────────────────────────────────────
 
 function setBlockAlign(btn) {
-  btn.closest('.page-block').querySelectorAll('.page-align-btn')
+  // Scope to the immediate .page-block-align row, not the whole block —
+  // prevents toggling sticker-size or other same-class buttons in sibling rows
+  btn.closest('.page-block-align').querySelectorAll('.page-align-btn')
     .forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+}
+
+// ── PAGE-BREAK SIZE TOGGLE ────────────────────────────────────────────────────
+// Scopes to the immediate .pb-size-row so S/M/L/XL and S/M/L/Full don't cross-talk
+
+function setPbSize(btn) {
+  btn.closest('.pb-size-row').querySelectorAll('.pb-size-btn')
+    .forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// Same pattern for sticker-frame height selector
+function setSfHeight(btn) {
+  btn.closest('.pb-size-row').querySelectorAll('.pb-size-btn')
+    .forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── STICKER ITEM CONTROLS ─────────────────────────────────────────────────────
+
+// 9-point position grid — scopes to the .pos-grid container
+function setStickerPos(btn) {
+  btn.closest('.pos-grid').querySelectorAll('.pos-btn')
+    .forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// Generic single-select row toggle for sticker Size and Layer rows.
+// Scoping to the parent .sticker-ctrl-row prevents the Size row from clearing
+// the Layer row and vice versa.
+function setStickerCtrl(btn) {
+  btn.closest('.sticker-ctrl-row').querySelectorAll('.sticker-ctrl-btn')
+    .forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// Build one sticker-image row inside a Sticker Frame block.
+// Called both from the "Add Sticker Image" button and during addPageBlock() restore.
+function addStickerItem(blockEl, data) {
+  data = data || {};
+  const list = blockEl.querySelector('.sticker-items-list');
+  if (!list) return;
+
+  const pos   = data.pos   || 'mc';
+  const size  = data.size  || 'md';
+  const layer = data.layer || 'behind';
+
+  // Unicode arrows map visually to the 3×3 grid positions
+  const posIcons = { tl:'↖', tc:'↑', tr:'↗', ml:'←', mc:'⊡', mr:'→', bl:'↙', bc:'↓', br:'↘' };
+
+  const row = document.createElement('div');
+  row.className = 'sticker-item-row';
+  row.innerHTML = `
+    <div class="sticker-item-header">
+      <span class="sticker-item-label">🖼 Sticker Image</span>
+      <button class="sticker-item-rm" type="button" onclick="removeStickerItem(this)">×</button>
+    </div>
+    <div class="pb-row">
+      <label class="pb-label">Image</label>
+      <div class="photo-input-row">
+        <input type="text" class="sticker-url" placeholder="Paste URL, or pick a transparent PNG/WebP →"
+          value="${esc(data.url && !data.url.startsWith('data:') ? data.url : '')}"
+          oninput="this.nextElementSibling.value=''" />
+        <input type="hidden" class="sticker-local" value="${esc(data.url && data.url.startsWith('data:') ? data.url : '')}" />
+        <label class="photo-file-btn" title="Choose local file">📁
+          <input type="file" class="sticker-file-input" accept="image/png,image/webp,image/*"
+            style="display:none" onchange="handleStickerFile(this)" />
+        </label>
+      </div>
+      <div class="photo-local-status"
+        style="${data.url && data.url.startsWith('data:') ? '' : 'display:none'}; margin-top:5px; font-size:11px; color:var(--gold)">
+        ✓ Local file loaded
+      </div>
+    </div>
+    <div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap;align-items:flex-start">
+      <div>
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">Position</div>
+        <div class="pos-grid">
+          ${['tl','tc','tr','ml','mc','mr','bl','bc','br'].map(p =>
+            `<button class="pos-btn${p===pos?' active':''}" data-pos="${p}" type="button"
+              onclick="setStickerPos(this)" title="${p}">${posIcons[p]}</button>`
+          ).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="sticker-ctrl-row" data-ctrl="size">
+          <span class="sticker-ctrl-label">Size</span>
+          ${['xs','sm','md','lg','xl'].map(s =>
+            `<button class="sticker-ctrl-btn${s===size?' active':''}" data-val="${s}" type="button"
+              onclick="setStickerCtrl(this)">${s.toUpperCase()}</button>`
+          ).join('')}
+        </div>
+        <div class="sticker-ctrl-row" data-ctrl="layer" style="margin-top:6px">
+          <span class="sticker-ctrl-label">Layer</span>
+          <button class="sticker-ctrl-btn${layer==='behind'?' active':''}" data-val="behind"
+            type="button" onclick="setStickerCtrl(this)">Behind</button>
+          <button class="sticker-ctrl-btn${layer==='above'?' active':''}" data-val="above"
+            type="button" onclick="setStickerCtrl(this)">Above</button>
+        </div>
+      </div>
+    </div>`;
+
+  list.appendChild(row);
+}
+
+function removeStickerItem(btn) {
+  btn.closest('.sticker-item-row').remove();
+}
+
+// Mirrors handlePhotoFile — reads a local image into the hidden sticker-local input
+function handleStickerFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const row = input.closest('.sticker-item-row');
+    row.querySelector('.sticker-url').value   = '';
+    row.querySelector('.sticker-local').value = e.target.result;
+    const status = row.querySelector('.photo-local-status');
+    if (status) status.style.display = '';
+  };
+  reader.readAsDataURL(file);
 }
 
 function collectPages() {
@@ -1860,7 +2150,33 @@ function collectPages() {
       return { type: 'text', content: b.querySelector('.page-textarea').value.trim() };
     }
     if (b.dataset.type === 'pagebreak') {
-      return { type: 'pagebreak' };
+      const pbSizeBtn = b.querySelector('.pb-size-btn.active');
+      return { type: 'pagebreak', size: pbSizeBtn ? pbSizeBtn.dataset.size : 'md' };
+    }
+    if (b.dataset.type === 'sticker') {
+      const sfHBtn    = b.querySelector('.pb-size-btn.active');
+      const sfAlignBtn= b.querySelector('.page-align-btn.active');
+      const items = [...b.querySelectorAll('.sticker-item-row')].map(row => {
+        const localEl   = row.querySelector('.sticker-local');
+        const urlVal    = (localEl && localEl.value) ? localEl.value : row.querySelector('.sticker-url').value.trim();
+        const posBtn    = row.querySelector('.pos-btn.active');
+        const sizeBtn   = row.querySelector('.sticker-ctrl-row[data-ctrl="size"]  .sticker-ctrl-btn.active');
+        const layerBtn  = row.querySelector('.sticker-ctrl-row[data-ctrl="layer"] .sticker-ctrl-btn.active');
+        return {
+          url:   urlVal,
+          pos:   posBtn   ? posBtn.dataset.pos     : 'mc',
+          size:  sizeBtn  ? sizeBtn.dataset.val    : 'md',
+          layer: layerBtn ? layerBtn.dataset.val   : 'behind',
+        };
+      }).filter(item => item.url);
+      return {
+        type:    'sticker',
+        height:  sfHBtn    ? sfHBtn.dataset.size        : 'md',
+        heading: (b.querySelector('.htext-heading')?.value || '').trim(),
+        content: (b.querySelector('.page-textarea')?.value || '').trim(),
+        align:   sfAlignBtn ? sfAlignBtn.dataset.align  : 'left',
+        items,
+      };
     }
     if (b.dataset.type === 'htext') {
       const alignBtn = b.querySelector('.page-align-btn.active');
@@ -1886,6 +2202,7 @@ function collectPages() {
     };
   }).filter(pg => {
     if (pg.type === 'pagebreak') return true;           // always keep — pure spacing
+    if (pg.type === 'sticker')   return true;           // keep even with 0 items (empty frame placeholder)
     if (pg.type === 'htext')     return pg.heading || pg.content;
     if (pg.type === 'text')      return pg.content;
     return pg.url;                                      // photo: requires a URL
