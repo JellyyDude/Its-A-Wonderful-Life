@@ -369,6 +369,39 @@ Handles inline markdown within a line:
 
 ---
 
+## 13a. JavaScript — Page Block Drag & Drop
+
+**Trigger:** `initPageDrag(block)` — called at the end of every `addPageBlock` call.
+
+**How it works:**
+- `draggable="true"` is **only set dynamically when the ⠿ handle receives `mousedown`**. This means textareas and inputs inside the block behave normally at all times — you can select text, click, and type without accidentally dragging the block.
+- `dragstart` records `_dragSrc` (the block being moved) and dims it.
+- `dragover` shows a 3px gold line at the top or bottom of the target block depending on cursor position (above or below the midpoint).
+- `dragleave` clears the indicator only when the cursor actually leaves the block (not just moves to a child element like a textarea — this is handled with `e.relatedTarget`).
+- `drop` calls `container.insertBefore(_dragSrc, target)` or `insertBefore(_dragSrc, target.nextSibling)` to reorder.
+- `dragend` always cleans up: removes `draggable` attribute, dims, and gold indicators.
+
+**If drag doesn't work:** Check the browser console for errors. HTML5 drag-and-drop requires `e.dataTransfer.setData(...)` to be called in `dragstart` (Firefox-specific requirement — already handled). Also confirm Obsidian's SSL cert is trusted (unrelated but a common source of JS errors that block everything).
+
+---
+
+## 13b. JavaScript — Page Block Types Reference
+
+| `type` value | What it does | Key data fields |
+|---|---|---|
+| `text` | Plain description with formatting toolbar | `content` |
+| `photo` | Image with caption and layout choice | `url`, `caption`, `description`, `layout` |
+| `htext` | Section block: optional heading + aligned body | `heading`, `content`, `align` |
+| `pagebreak` | Visual spacer — breathing room between sections | *(none)* |
+
+### `htext` — Section Block
+Created by "+ Section" in the add-field strip. The **heading** is displayed large and serif in read mode. **Alignment** (Left / Center / Right) applies to both the heading and body text in read mode. The three alignment buttons use `data-align` attributes; `setBlockAlign(btn)` toggles the `.active` class.
+
+### `pagebreak` — Page Break
+Created by "+ Page Break". In the modal it shows as a dashed line. In read mode it renders as 72px of vertical space with a faint gold line — invisible but felt as a breath between sections.
+
+---
+
 ## 13. JavaScript — Modal (Add / Edit)
 
 **Location:** lines 1544–1882

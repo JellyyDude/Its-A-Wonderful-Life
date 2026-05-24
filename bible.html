@@ -599,6 +599,58 @@
     }
     .photo-file-btn:hover { border-color:var(--gold); }
 
+    /* ── DRAG & DROP ── */
+    .page-drag-handle {
+      cursor: grab; color: var(--text-muted); font-size: 14px; line-height: 1;
+      padding: 2px 4px; flex-shrink: 0; user-select: none; opacity: .5;
+      transition: opacity .15s;
+    }
+    .page-drag-handle:hover { opacity: 1; }
+    .page-block.dragging { opacity: .35; }
+    .page-block.drag-over-top    { box-shadow: 0 -3px 0 var(--gold); }
+    .page-block.drag-over-bottom { box-shadow: 0  3px 0 var(--gold); }
+
+    /* ── PAGE BREAK BLOCK ── */
+    .page-break-divider {
+      height: 2px; margin: 6px 0 2px; border-radius: 1px;
+      background: repeating-linear-gradient(
+        to right, var(--border) 0, var(--border) 8px, transparent 8px, transparent 14px
+      );
+    }
+
+    /* ── SECTION BLOCK (heading + body + align) ── */
+    .page-block-align { display:flex; align-items:center; gap:5px; margin-bottom:7px; }
+    .page-block-align-label {
+      font-size:10.5px; color:var(--text-muted); font-weight:700;
+      text-transform:uppercase; letter-spacing:.4px; margin-right:2px; flex-shrink:0;
+    }
+    .page-align-btn {
+      padding:3px 9px; border-radius:5px; border:1px solid var(--border);
+      background:var(--surface); color:var(--text-dim); cursor:pointer;
+      font-size:11.5px; transition:all .15s; font-family:inherit; font-weight:500;
+    }
+    .page-align-btn:hover  { border-color:var(--gold); color:var(--gold); }
+    .page-align-btn.active { background:var(--gold); border-color:var(--gold); color:#fff; }
+
+    /* ── READ MODE: PAGE BREAK ── */
+    .read-page-break {
+      height: 72px; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0; width: 100%;
+    }
+    .read-page-break-line {
+      width: 48px; height: 1px;
+      background: rgba(255,215,100,.25); border-radius: 1px;
+    }
+
+    /* ── READ MODE: SECTION BLOCK ── */
+    .read-block-heading {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 24px; font-weight: 700; color: #fff;
+      line-height: 1.35; margin-bottom: 14px; letter-spacing: -.3px;
+    }
+    .read-text-block.align-center { text-align: center; }
+    .read-text-block.align-right  { text-align: right; }
+
     /* ── RESPONSIVE ── */
     @media (max-width:640px) {
       header { padding:0 16px; gap:10px; }
@@ -806,6 +858,8 @@
       <button class="add-field-chip guidance-only" id="chip-context" onclick="showOptField('context')">Context</button>
       <button class="add-field-chip add-page-chip" onclick="addPageBlock('text')">+ Description</button>
       <button class="add-field-chip add-page-chip" onclick="addPageBlock('photo')">+ Photo</button>
+      <button class="add-field-chip add-page-chip" onclick="addPageBlock('htext')">+ Section</button>
+      <button class="add-field-chip add-page-chip" onclick="addPageBlock('pagebreak')">+ Page Break</button>
       <button class="add-field-chip" id="chip-links" onclick="showOptField('links')">Links</button>
     </div>
 
@@ -1079,6 +1133,7 @@ let editId       = null;
 let activeTag    = 'All';
 let expanded     = new Set();
 let readCard     = null;
+let _dragSrc     = null;   // page-block currently being dragged
 
 // ── TAB SWITCH ───────────────────────────────────────────────────────────────
 
@@ -1245,6 +1300,16 @@ function expandPanel(p, sections) {
     </div>` : '';
 
   const pagesSections = getCardPages(p).map((pg, i) => {
+    if (pg.type === 'pagebreak')
+      return '<div style="height:18px"></div>';
+    if (pg.type === 'htext' && (pg.heading || pg.content)) {
+      const alignStyle = pg.align === 'center' ? 'text-align:center'
+                       : pg.align === 'right'  ? 'text-align:right' : '';
+      return `<div class="expand-section"${alignStyle ? ` style="${alignStyle}"` : ''}>
+        ${pg.heading ? `<h4 style="font-size:14px;color:var(--deep);margin-bottom:5px">${esc(pg.heading)}</h4>` : ''}
+        ${pg.content ? `<p>${esc(pg.content)}</p>` : ''}
+      </div>`;
+    }
     if (pg.type === 'text' && pg.content)
       return `<div class="expand-section"><h4>${i === 0 ? '✦ Notes' : `✦ Page ${i + 1}`}</h4><p>${esc(pg.content)}</p></div>`;
     if (pg.type === 'photo' && pg.url)
@@ -1421,7 +1486,15 @@ function buildReadHtml(p) {
   // ── Text / photo pages ─────────────────────────────────────────────
   for (var pi = 0; pi < pages.length; pi++) {
     var pg = pages[pi];
-    if (pg.type === 'text' && pg.content) {
+    if (pg.type === 'pagebreak') {
+      html += '<div class="read-page-break"><div class="read-page-break-line"></div></div>';
+    } else if (pg.type === 'htext' && (pg.heading || pg.content)) {
+      var alignCls = pg.align === 'center' ? ' align-center'
+                   : pg.align === 'right'  ? ' align-right' : '';
+      html += '<div class="read-text-block' + alignCls + '">';
+      if (pg.heading) html += '<div class="read-block-heading">' + esc(pg.heading) + '</div>';
+      html += markdownToHtml(pg.content || '') + '</div>';
+    } else if (pg.type === 'text' && pg.content) {
       html += '<div class="read-text-block">' + markdownToHtml(pg.content) + '</div>';
     } else if (pg.type === 'photo' && pg.url) {
       html += buildReadPhotoHtml(pg);
@@ -1624,25 +1697,59 @@ function addPageBlock(type, data = {}) {
   div.className = 'page-block';
   div.dataset.type = type;
 
+  // Shared drag-handle + label header pattern — keeps block header layout consistent
+  const hdr = (label) =>
+    `<div class="page-block-header">
+       <div style="display:flex;align-items:center;gap:6px">
+         <span class="page-drag-handle" title="Drag to reorder">⠿</span>
+         <span class="page-block-label">${label}</span>
+       </div>
+       <button class="page-block-rm" type="button" onclick="removePageBlock(this)">×</button>
+     </div>`;
+
   if (type === 'text') {
     div.innerHTML = `
-      <div class="page-block-header">
-        <span class="page-block-label">Description</span>
-        <button class="page-block-rm" type="button" onclick="removePageBlock(this)">×</button>
-      </div>
+      ${hdr('Description')}
       <div class="page-toolbar">
         <button class="page-toolbar-btn" type="button" onclick="applyFormat(this,'bold')" title="Bold"><strong>B</strong></button>
         <button class="page-toolbar-btn" type="button" onclick="applyFormat(this,'underline')" title="Underline"><u>U</u></button>
         <button class="page-toolbar-btn" type="button" onclick="applyFormat(this,'bullet')" title="Bullet list">•</button>
       </div>
       <textarea class="page-textarea" placeholder="Write your description… (**bold**, <u>underline</u>, - bullet)">${esc(data.content || '')}</textarea>`;
+
+  } else if (type === 'pagebreak') {
+    // Visual-only block — just inserts breathing room in read mode
+    div.innerHTML = `
+      ${hdr('Page Break')}
+      <div class="page-break-divider"></div>`;
+
+  } else if (type === 'htext') {
+    // Section block: optional heading + aligned body text
+    const align = data.align || 'left';
+    div.innerHTML = `
+      ${hdr('Section')}
+      <div class="pb-row">
+        <label class="pb-label">Heading</label>
+        <input type="text" class="htext-heading" placeholder="Section heading (optional)…" value="${esc(data.heading || '')}" />
+      </div>
+      <div class="page-block-align">
+        <span class="page-block-align-label">Align</span>
+        <button class="page-align-btn ${align==='left'   ? 'active' : ''}" data-align="left"   onclick="setBlockAlign(this)">← Left</button>
+        <button class="page-align-btn ${align==='center' ? 'active' : ''}" data-align="center" onclick="setBlockAlign(this)">⊡ Center</button>
+        <button class="page-align-btn ${align==='right'  ? 'active' : ''}" data-align="right"  onclick="setBlockAlign(this)">Right →</button>
+      </div>
+      <div class="page-toolbar">
+        <button class="page-toolbar-btn" type="button" onclick="applyFormat(this,'bold')" title="Bold"><strong>B</strong></button>
+        <button class="page-toolbar-btn" type="button" onclick="applyFormat(this,'underline')" title="Underline"><u>U</u></button>
+        <button class="page-toolbar-btn" type="button" onclick="applyFormat(this,'bullet')" title="Bullet list">•</button>
+      </div>
+      <textarea class="page-textarea" placeholder="Body text… (**bold**, <u>underline</u>, - bullet)">${esc(data.content || '')}</textarea>`;
+
   } else {
+    // Photo block
     const layout = data.layout || 'overlay';
     div.innerHTML = `
-      <div class="page-block-header">
-        <span class="page-block-label">Photo</span>
-        <button class="page-block-rm" type="button" onclick="removePageBlock(this)">×</button>
-      </div>
+      ${hdr('Photo')}
       <div class="pb-row"><label class="pb-label">Photo</label>
         <div class="photo-input-row">
           <input type="text" class="photo-url" placeholder="Paste a URL, or pick a local file →"
@@ -1674,6 +1781,7 @@ function addPageBlock(type, data = {}) {
   }
 
   container.appendChild(div);
+  initPageDrag(div);
   updatePagesSectionVisibility();
 }
 
@@ -1682,14 +1790,91 @@ function removePageBlock(btn) {
   updatePagesSectionVisibility();
 }
 
+// ── DRAG & DROP FOR PAGE BLOCKS ───────────────────────────────────────────────
+// Only activates when the ⠿ handle is held — so textareas and inputs work normally.
+// Uses HTML5 drag-and-drop API; `draggable` is toggled dynamically per mousedown
+// so native text-selection inside textareas is never hijacked.
+
+function initPageDrag(block) {
+  const handle = block.querySelector('.page-drag-handle');
+  if (!handle) return;
+
+  // Set draggable only while the handle is being pressed
+  handle.addEventListener('mousedown', () => block.setAttribute('draggable', 'true'));
+
+  block.addEventListener('dragstart', e => {
+    _dragSrc = block;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', ''); // required by Firefox
+    // Defer so the drag ghost renders before the class dims the original
+    setTimeout(() => block.classList.add('dragging'), 0);
+  });
+
+  block.addEventListener('dragend', () => {
+    block.removeAttribute('draggable');
+    block.classList.remove('dragging');
+    document.querySelectorAll('#pages-container .page-block')
+      .forEach(b => b.classList.remove('drag-over-top', 'drag-over-bottom'));
+    _dragSrc = null;
+  });
+
+  block.addEventListener('dragover', e => {
+    if (!_dragSrc || _dragSrc === block) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const { top, height } = block.getBoundingClientRect();
+    const isTop = e.clientY < top + height / 2;
+    document.querySelectorAll('#pages-container .page-block')
+      .forEach(b => b.classList.remove('drag-over-top', 'drag-over-bottom'));
+    block.classList.add(isTop ? 'drag-over-top' : 'drag-over-bottom');
+  });
+
+  // Only clear the indicator when the cursor truly leaves the block (not just moves
+  // to a child element like a textarea)
+  block.addEventListener('dragleave', e => {
+    if (!block.contains(e.relatedTarget))
+      block.classList.remove('drag-over-top', 'drag-over-bottom');
+  });
+
+  block.addEventListener('drop', e => {
+    e.preventDefault();
+    if (!_dragSrc || _dragSrc === block) return;
+    const isTop = block.classList.contains('drag-over-top');
+    block.classList.remove('drag-over-top', 'drag-over-bottom');
+    document.getElementById('pages-container')
+      .insertBefore(_dragSrc, isTop ? block : block.nextSibling);
+  });
+}
+
+// ── ALIGNMENT TOGGLE FOR SECTION BLOCKS ──────────────────────────────────────
+
+function setBlockAlign(btn) {
+  btn.closest('.page-block').querySelectorAll('.page-align-btn')
+    .forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
 function collectPages() {
   return [...document.querySelectorAll('#pages-container .page-block')].map(b => {
     if (b.dataset.type === 'text') {
       return { type: 'text', content: b.querySelector('.page-textarea').value.trim() };
     }
+    if (b.dataset.type === 'pagebreak') {
+      return { type: 'pagebreak' };
+    }
+    if (b.dataset.type === 'htext') {
+      const alignBtn = b.querySelector('.page-align-btn.active');
+      return {
+        type:    'htext',
+        heading: b.querySelector('.htext-heading').value.trim(),
+        content: b.querySelector('.page-textarea').value.trim(),
+        align:   alignBtn ? alignBtn.dataset.align : 'left',
+      };
+    }
+    // photo block
     const activeLayout = b.querySelector('.page-layout-btn.active');
-    const layout = activeLayout ? activeLayout.dataset.layout : 'overlay';
-    const descEl = b.querySelector('.photo-desc');
+    const layout  = activeLayout ? activeLayout.dataset.layout : 'overlay';
+    const descEl  = b.querySelector('.photo-desc');
     const localEl = b.querySelector('.photo-local');
     const urlVal  = (localEl && localEl.value) ? localEl.value : b.querySelector('.photo-url').value.trim();
     return {
@@ -1699,7 +1884,12 @@ function collectPages() {
       description: descEl ? descEl.value.trim() : '',
       layout,
     };
-  }).filter(pg => pg.type === 'text' ? pg.content : pg.url);
+  }).filter(pg => {
+    if (pg.type === 'pagebreak') return true;           // always keep — pure spacing
+    if (pg.type === 'htext')     return pg.heading || pg.content;
+    if (pg.type === 'text')      return pg.content;
+    return pg.url;                                      // photo: requires a URL
+  });
 }
 
 function applyFormat(btn, action) {
