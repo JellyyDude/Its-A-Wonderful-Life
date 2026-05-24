@@ -1,0 +1,14 @@
+# ── Dependencies ─────────────────────────────────────────────
+# Playwright and any other npm packages installed locally.
+# These are hundreds of MB and should never be committed.
+node_modules/
+
+# ── OS noise ─────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editor / tool artifacts ───────────────────────────────────
+*.local
+.env
+.env.local
