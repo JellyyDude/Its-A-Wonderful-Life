@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Reflection</title>
+  <style>
+    :root {
+      --bg:         #faf6ef;
+      --surface:    #ffffff;
+      --surface2:   #f5ede0;
+      --border:     #ddd0b8;
+      --gold:       #c8921f;
+      --gold-light: #f0d070;
+      --deep:       #1c2e4a;
+      --text:       #2a1a0a;
+      --text-muted: #8a7260;
+      --text-dim:   #6b5c4e;
+      --radius:     16px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(28,46,74,.96);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      padding: 0 28px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-back {
+      color: rgba(255,255,255,.7);
+      text-decoration: none;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: color .15s;
+      flex-shrink: 0;
+    }
+    .header-back:hover { color: #fff; }
+
+    .header-title {
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      flex: 1;
+      text-align: center;
+    }
+
+    .btn-shuffle {
+      background: rgba(200,146,31,.2);
+      border: 1px solid rgba(200,146,31,.45);
+      color: var(--gold-light);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-shuffle:hover { background: rgba(200,146,31,.35); }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+
+    /* meta row */
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .date-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 12px;
+    }
+
+    .tab-pill {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      border-radius: 20px;
+      padding: 3px 10px;
+    }
+    .tab-truth    { background: rgba(200,146,31,.12); color: var(--gold);   border: 1px solid rgba(200,146,31,.3); }
+    .tab-mylife   { background: rgba(28,46,74,.08);   color: var(--deep);   border: 1px solid rgba(28,46,74,.2); }
+    .tab-guidance { background: rgba(0,130,100,.08);  color: #006e54;       border: 1px solid rgba(0,130,100,.25); }
+
+    /* ── CARD PANEL ── */
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 28px 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 20px rgba(0,0,0,.06);
+    }
+
+    .card-symbol {
+      font-size: 44px;
+      line-height: 1;
+      margin-bottom: 18px;
+    }
+
+    .card-eyebrow {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-reference {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .4px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .card-body {
+      font-size: 17px;
+      line-height: 1.8;
+      color: var(--text);
+      font-style: italic;
+    }
+
+    .card-divider {
+      height: 1px;
+      background: var(--surface2);
+      margin: 16px 0;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      font-size: 11px;
+      background: var(--surface2);
+      color: var(--text-muted);
+      border-radius: 20px;
+      padding: 2px 10px;
+    }
+
+    .pages-note {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 12px;
+      font-style: italic;
+    }
+
+    /* ── REFLECTION SECTION ── */
+    .reflection-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      box-shadow: 0 2px 20px rgba(0,0,0,.06);
+    }
+
+    .reflection-heading {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .prompt-list {
+      list-style: none;
+      margin-bottom: 20px;
+    }
+    .prompt-list li {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      padding: 3px 0 3px 16px;
+      position: relative;
+    }
+    .prompt-list li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--border);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 190px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text);
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(200,146,31,.12);
+    }
+    textarea::placeholder { color: var(--text-dim); font-style: italic; }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-save {
+      background: var(--gold);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .btn-save:hover:not(:disabled) { background: #a97318; }
+    .btn-save:disabled { opacity: .5; cursor: default; }
+
+    .btn-clear {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .btn-clear:hover { color: var(--text); border-color: var(--text-dim); }
+
+    .word-count {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* ── STATE PANEL (loading / error) ── */
+    .state-panel {
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--text-muted);
+    }
+    .state-panel .icon { font-size: 38px; margin-bottom: 14px; }
+    .state-panel .msg  { font-size: 15px; line-height: 1.6; }
+    .state-panel a     { color: var(--gold); text-decoration: none; }
+    .state-panel a:hover { text-decoration: underline; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--deep);
+      color: #fff;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 14px;
+      opacity: 0;
+      transition: opacity .22s, transform .22s;
+      pointer-events: none;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="bible.html" class="header-back">← Bible</a>
+  <span class="header-title">Daily Reflection</span>
+  <button class="btn-shuffle" onclick="shuffle()">New Card ↻</button>
+</header>
+
+<main id="main">
+  <div class="state-panel">
+    <div class="icon">✦</div>
+    <div class="msg">Loading your cards…</div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+
+const TABS = ['truth', 'mylife', 'guidance'];
+
+const TAB_LABEL = { truth: 'Truth', mylife: 'My Life', guidance: 'Guidance' };
+const TAB_CLASS = { truth: 'tab-truth', mylife: 'tab-mylife', guidance: 'tab-guidance' };
+
+const PROMPTS = {
+  truth: [
+    'What does this verse mean in your life right now?',
+    'When have you experienced this truth firsthand?',
+    'What would you say to someone who needed this verse today?',
+    'How does this scripture challenge or comfort you in this season?',
+  ],
+  mylife: [
+    'How has your perspective shifted since you wrote this?',
+    'What would you add to this entry today?',
+    'What emotion does reading this bring up?',
+    'What growth can you see between then and now?',
+  ],
+  guidance: [
+    'How has this guidance played out in your current season?',
+    'What new meaning does this hold for you today?',
+    'How would you share this insight with someone else?',
+    'When did you first encounter this — and what has changed since?',
+  ],
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+
+function getApiKey()      { return localStorage.getItem('obs_api_key')      || ''; }
+function getVaultFolder() { return localStorage.getItem('obs_vault_folder') || 'BibleStudy'; }
+
+const dataCache = { truth: [], mylife: [], guidance: [] };
+
+let allCards = [];   // [{ tab, card }, ...]
+let current  = null; // { tab, card }
+
+// ── API LAYER (mirrored from bible.html) ──────────────────────────────────────
+
+async function api(method, path, body) {
+  const opts = { method, headers: { Authorization: `Bearer ${getApiKey()}` } };
+  if (body !== undefined) { opts.headers['Content-Type'] = 'text/markdown'; opts.body = body; }
+  const res = await fetch(`https://127.0.0.1:27124${path}`, opts);
+  if (!res.ok) throw new Error(res.status);
+  if (method === 'DELETE') return null;
+  const ct = res.headers.get('content-type') || '';
+  return ct.includes('json') ? res.json() : res.text();
+}
+
+function slugify(str) {
+  return (str || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
+}
+
+function cardFilename(tab, card) {
+  let slug = '';
+  if (tab === 'truth')    slug = slugify(card.title || card.reference || '');
+  if (tab === 'mylife')   slug = slugify(card.title || '');
+  if (tab === 'guidance') slug = slugify(card.title || card.source || '');
+  return (slug || String(card.id)) + '.md';
+}
+
+function fromMarkdown(markdown, filename) {
+  const match = markdown.match(/\n_data: (.+?)[\r\n]/);
+  if (!match) return null;
+  try {
+    const card = JSON.parse(match[1].trim());
+    if (filename) card._filename = filename;
+    return card;
+  } catch { return null; }
+}
+
+function buildMarkdownBody(tab, card) {
+  let md = '';
+  if (tab === 'truth') {
+    md = `# ${card.reference || ''} · ${card.translation || 'NIV'}\n\n*${card.verse || ''}*\n`;
+  } else if (tab === 'mylife') {
+    md = `# ${card.title || 'Entry'}\n\n${card.entry || ''}\n`;
+  } else {
+    md = `# ${card.source || 'Guidance'}\n\n*${card.quote || ''}*\n`;
+    if (card.context) md += `\n**Source:** ${card.context}\n`;
+  }
+  if (card.pages && card.pages.length) {
+    card.pages.forEach((pg, i) => {
+      if (pg.type === 'text' && pg.content)
+        md += `\n## ${i === 0 ? 'Notes' : `Notes ${i + 1}`}\n\n${pg.content}\n`;
+      else if (pg.type === 'photo' && pg.url) {
+        if (pg.description) md += `\n${pg.description}\n`;
+        const isLocal = pg.url.startsWith('data:');
+        md += `\n![${pg.caption || ''}](${isLocal ? 'local-image' : pg.url})\n`;
+      }
+    });
+  } else {
+    if (card.meaning)    md += `\n## Meaning\n\n${card.meaning}\n`;
+    if (card.reflection) md += `\n## Reflection\n\n${card.reflection}\n`;
+    if (card.imageUrl)   md += `\n![${card.imageCaption || ''}](${card.imageUrl})\n`;
+  }
+  return md;
+}
+
+function toMarkdown(tab, card) {
+  const { _filename, ...data } = card;
+  const tagsYaml = (data.tags || []).join(', ');
+  return `---\ntags: [${tagsYaml}]\ndate: ${data.date || ''}\n_data: ${JSON.stringify(data)}\n---\n\n${buildMarkdownBody(tab, data)}`;
+}
+
+async function persistCard(tab, card) {
+  const folder = getVaultFolder();
+  const filename = card._filename || cardFilename(tab, card);
+  card._filename = filename;
+  await api('PUT', `/vault/${encodeURIComponent(folder)}/${tab}/${encodeURIComponent(filename)}`, toMarkdown(tab, card));
+}
+
+async function fetchTab(tab) {
+  const folder = getVaultFolder();
+  let files = [];
+  try {
+    const data = await api('GET', `/vault/${encodeURIComponent(folder)}/${tab}/`);
+    files = (data?.files || []).filter(f => f.endsWith('.md'));
+  } catch(e) {
+    if (String(e.message) !== '404') throw e;
+  }
+  const cards = await Promise.all(files.map(async f => {
+    const md = await api('GET', `/vault/${encodeURIComponent(folder)}/${tab}/${encodeURIComponent(f)}`);
+    return fromMarkdown(md, f);
+  }));
+  dataCache[tab] = cards.filter(Boolean);
+}
+
+// ── CARD SELECTION ────────────────────────────────────────────────────────────
+
+function hashCode(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(31, h) + str.charCodeAt(i) | 0; }
+  return h;
+}
+
+// Same card all day; rotates each calendar day
+function dailyCard() {
+  if (!allCards.length) return null;
+  const seed = new Date().toISOString().slice(0, 10);
+  return allCards[Math.abs(hashCode(seed)) % allCards.length];
+}
+
+function randomCard(exclude) {
+  if (allCards.length <= 1) return allCards[0] || null;
+  let idx;
+  do { idx = Math.floor(Math.random() * allCards.length); }
+  while (allCards[idx] === exclude);
+  return allCards[idx];
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+
+function esc(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function pick2(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, 2);
+}
+
+function cardPrimary(tab, card) {
+  if (tab === 'truth')    return esc(card.reference || '');
+  if (tab === 'mylife')   return esc(card.title     || 'Entry');
+  if (tab === 'guidance') return esc(card.source    || '');
+  return '';
+}
+
+function cardSecondarySub(tab, card) {
+  if (tab === 'truth'    && card.translation) return esc(card.translation);
+  if (tab === 'guidance' && card.context)     return `via ${esc(card.context)}`;
+  return '';
+}
+
+function cardBodyText(tab, card) {
+  if (tab === 'truth')    return esc(card.verse  || '');
+  if (tab === 'mylife')   return esc(card.entry  || '');
+  if (tab === 'guidance') return esc(card.quote  || '');
+  return '';
+}
+
+function renderCardHTML({ tab, card }) {
+  const sub    = cardSecondarySub(tab, card);
+  const tags   = (card.tags || []).map(t => `<span class="tag-chip">${esc(t)}</span>`).join('');
+  const pgCount = (card.pages || []).length;
+  const pagesNote = pgCount
+    ? `<p class="pages-note">+ ${pgCount} more page${pgCount > 1 ? 's' : ''} — open in Bible to read</p>`
+    : '';
+
+  return `
+    <div class="card-symbol">${esc(card.symbol || '✦')}</div>
+    <div class="card-eyebrow">
+      <span class="card-reference">${cardPrimary(tab, card)}</span>
+      ${sub ? `<span class="card-sub">${sub}</span>` : ''}
+    </div>
+    <div class="card-body">${cardBodyText(tab, card)}</div>
+    ${pagesNote}
+    ${tags ? `<div class="card-divider"></div><div class="card-tags">${tags}</div>` : ''}
+  `;
+}
+
+function renderPage(entry) {
+  const { tab } = entry;
+  const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const prompts = pick2(PROMPTS[tab] || PROMPTS.truth);
+
+  document.getElementById('main').innerHTML = `
+    <div class="meta-row">
+      <span class="date-pill">${today}</span>
+      <span class="tab-pill ${TAB_CLASS[tab]}">${TAB_LABEL[tab]}</span>
+    </div>
+
+    <div class="card-panel">
+      ${renderCardHTML(entry)}
+    </div>
+
+    <div class="reflection-section">
+      <div class="reflection-heading">Today's Reflection</div>
+      <ul class="prompt-list">
+        ${prompts.map(p => `<li>${esc(p)}</li>`).join('')}
+      </ul>
+      <textarea id="reflect-text"
+        placeholder="Write freely — there are no wrong answers…"
+        oninput="onTextInput()"></textarea>
+      <div class="action-row">
+        <button class="btn-save" id="btn-save" onclick="saveReflection()">Save to Card</button>
+        <button class="btn-clear" onclick="clearText()">Clear</button>
+        <span class="word-count" id="wc">0 words</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderState(icon, msg) {
+  document.getElementById('main').innerHTML = `
+    <div class="state-panel">
+      <div class="icon">${icon}</div>
+      <div class="msg">${msg}</div>
+    </div>
+  `;
+}
+
+// ── UI ACTIONS ────────────────────────────────────────────────────────────────
+
+function onTextInput() {
+  const text = document.getElementById('reflect-text')?.value || '';
+  const n = text.trim() ? text.trim().split(/\s+/).length : 0;
+  document.getElementById('wc').textContent = `${n} word${n !== 1 ? 's' : ''}`;
+}
+
+function clearText() {
+  const ta = document.getElementById('reflect-text');
+  if (ta) { ta.value = ''; document.getElementById('wc').textContent = '0 words'; }
+}
+
+function shuffle() {
+  if (!allCards.length) return;
+  current = randomCard(current);
+  renderPage(current);
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+async function saveReflection() {
+  const text = (document.getElementById('reflect-text')?.value || '').trim();
+  if (!text) { showToast('Write something first ✏️'); return; }
+
+  const btn = document.getElementById('btn-save');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+
+  try {
+    const { tab, card } = current;
+    const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    card.pages = [...(card.pages || []), {
+      type: 'text',
+      content: `**Reflection — ${today}**\n\n${text}`,
+    }];
+    await persistCard(tab, card);
+    showToast('Saved to card ✓');
+    clearText();
+  } catch(e) {
+    showToast('Save failed — is Obsidian running?');
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save to Card';
+  }
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────────────────
+
+async function boot() {
+  if (!getApiKey()) {
+    renderState('🔑', 'No API key found. Open <a href="bible.html">Bible</a> and connect to Obsidian first — the key is shared automatically.');
+    return;
+  }
+
+  try {
+    await Promise.all(TABS.map(fetchTab));
+  } catch(e) {
+    renderState('⚠️', 'Could not reach Obsidian. Make sure it\'s open and the Local REST API plugin is enabled.');
+    return;
+  }
+
+  allCards = TABS.flatMap(tab => dataCache[tab].map(card => ({ tab, card })));
+
+  if (!allCards.length) {
+    renderState('📭', 'No cards found in your vault yet. <a href="bible.html">Add some cards first →</a>');
+    return;
+  }
+
+  current = randomCard(null);
+  renderPage(current);
+}
+
+boot();
+</script>
+</body>
+</html>

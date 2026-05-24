@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mind Tree</title>
+  <style>
+    :root {
+      --bg:         #0d0f14;
+      --surface:    #13161d;
+      --surface2:   #1a1e28;
+      --border:     #252a38;
+      --accent:     #6c63ff;
+      --accent2:    #00d4aa;
+      --text:       #e4e6f0;
+      --text-muted: #6b7280;
+      --text-dim:   #9ca3af;
+      --red:        #ff5f72;
+      --yellow:     #ffbf47;
+      --radius:     14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── HEADER ── */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      height: 56px;
+      background: rgba(13,15,20,.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 100;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      transition: all .15s;
+      flex-shrink: 0;
+    }
+    .back-link:hover { color: var(--accent); border-color: var(--accent); }
+    .vdiv { width: 1px; height: 18px; background: var(--border); flex-shrink: 0; }
+    .app-title {
+      font-size: 15px;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      flex-shrink: 0;
+    }
+    .tree-tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      flex: 1;
+      min-width: 0;
+      scrollbar-width: none;
+    }
+    .tree-tabs::-webkit-scrollbar { display: none; }
+    .tree-tab {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .15s;
+      font-weight: 500;
+    }
+    .tree-tab:hover { color: var(--text); border-color: rgba(108,99,255,.5); }
+    .tree-tab.active { background: rgba(108,99,255,.15); border-color: var(--accent); color: var(--accent); }
+    .header-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; margin-left: auto; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-dim);
+      transition: all .15s;
+      font-family: inherit;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #8b7cf6); border-color: transparent; color: #fff; }
+    .btn-primary:hover { opacity: .88; color: #fff; border-color: transparent; }
+    .zoom-group {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+    }
+    .zoom-btn {
+      width: 26px; height: 26px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      transition: background .15s, color .15s;
+      font-family: inherit;
+    }
+    .zoom-btn:hover { background: var(--border); color: var(--text); }
+    .zoom-label { font-size: 11px; color: var(--text-muted); min-width: 34px; text-align: center; font-weight: 600; }
+
+    /* ── CANVAS ── */
+    .canvas-wrap {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+      user-select: none;
+    }
+    .canvas-wrap.panning { cursor: grabbing; }
+    .canvas-inner {
+      position: absolute;
+      transform-origin: 0 0;
+    }
+    #svg-lines {
+      position: absolute;
+      top: 0; left: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    /* ── NODE CARDS ── */
+    .node {
+      position: absolute;
+      width: 210px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color .18s, box-shadow .18s, transform .18s;
+    }
+    .node:hover { border-color: rgba(108,99,255,.5); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+    .node.selected { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,99,255,.22), 0 8px 28px rgba(0,0,0,.45); }
+    .node-bar { height: 4px; width: 100%; }
+    .node-body { padding: 10px 12px 10px; }
+    .node-head { display: flex; align-items: flex-start; gap: 6px; }
+    .node-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+    .node-toggle {
+      width: 20px; height: 20px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 8px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all .15s;
+      font-family: inherit;
+    }
+    .node-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .node-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 10px;
+      display: inline-block;
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+    .node-notes {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: 5px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .node-hidden {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      font-style: italic;
+    }
+    .node-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 8px;
+      opacity: 0;
+      transition: opacity .15s;
+    }
+    .node:hover .node-actions, .node.selected .node-actions { opacity: 1; }
+    .nac {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+    }
+    .nac:hover { border-color: var(--accent); color: var(--accent); }
+    .nac.del:hover { border-color: var(--red); color: var(--red); }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      position: fixed;
+      top: 56px;
+      right: -320px;
+      width: 300px;
+      height: calc(100vh - 56px);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: right .22s cubic-bezier(.4,0,.2,1);
+      z-index: 200;
+      overflow-y: auto;
+    }
+    .sidebar.open { right: 0; }
+    .sb-head { display: flex; align-items: center; justify-content: space-between; }
+    .sb-title { font-size: 14px; font-weight: 700; }
+    .sb-close {
+      width: 27px; height: 27px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      font-family: inherit;
+      transition: all .15s;
+    }
+    .sb-close:hover { color: var(--text); }
+    .fg { display: flex; flex-direction: column; gap: 5px; }
+    .fg label { font-size: 11px; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: .4px; }
+    .fg input, .fg textarea, .fg select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 13px;
+      padding: 8px 11px;
+      outline: none;
+      font-family: inherit;
+      transition: border-color .15s;
+    }
+    .fg input:focus, .fg textarea:focus, .fg select:focus { border-color: var(--accent); }
+    .fg textarea { resize: vertical; min-height: 85px; }
+    .fg select option { background: var(--surface2); }
+    .sb-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+    .btn-full { width: 100%; justify-content: center; padding: 9px; }
+    .btn-del { color: var(--red); border-color: rgba(255,95,114,.3); }
+    .btn-del:hover { background: rgba(255,95,114,.08); border-color: var(--red); color: var(--red); }
+
+    /* ── MODAL ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.65);
+      backdrop-filter: blur(4px);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.5);
+    }
+    .modal h2 { font-size: 17px; font-weight: 700; margin-bottom: 18px; }
+    .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+
+    /* ── EMPTY STATE ── */
+    .empty-canvas {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .empty-canvas h3 { font-size: 18px; color: var(--text-dim); }
+    .empty-canvas p { font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="index.html">← Home</a>
+  <div class="vdiv"></div>
+  <span class="app-title">🌳 Mind Tree</span>
+  <div class="vdiv"></div>
+  <div class="tree-tabs" id="tree-tabs"></div>
+  <div class="header-right">
+    <button class="btn btn-primary" onclick="openNewTreeModal()">+ New Tree</button>
+    <div class="zoom-group">
+      <button class="zoom-btn" onclick="zoomBy(-0.12)" title="Zoom out">−</button>
+      <span class="zoom-label" id="zoom-label">100%</span>
+      <button class="zoom-btn" onclick="zoomBy(0.12)" title="Zoom in">+</button>
+      <button class="zoom-btn" onclick="fitTree()" title="Fit" style="font-size:10px;width:34px">Fit</button>
+    </div>
+  </div>
+</header>
+
+<div class="canvas-wrap" id="canvas-wrap">
+  <div class="canvas-inner" id="canvas-inner">
+    <svg id="svg-lines" width="1" height="1"></svg>
+  </div>
+  <div class="empty-canvas" id="empty-state" style="display:none">
+    <h3>No trees yet</h3>
+    <p>Click <strong>+ New Tree</strong> to get started</p>
+  </div>
+</div>
+
+<!-- EDIT SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <span class="sb-title">Edit Node</span>
+    <button class="sb-close" onclick="closeSidebar()">✕</button>
+  </div>
+  <div class="fg">
+    <label>Title</label>
+    <input id="s-title" type="text" placeholder="Node title" />
+  </div>
+  <div class="fg">
+    <label>Type</label>
+    <select id="s-type">
+      <option value="root">🟣 Root — Top-level topic</option>
+      <option value="area">🟢 Area — Major domain</option>
+      <option value="factor">🟡 Factor — Consideration / cause</option>
+      <option value="solution">🔵 Solution — Proposed fix</option>
+      <option value="action">🩷 Action — Concrete next step</option>
+    </select>
+  </div>
+  <div class="fg">
+    <label>Notes</label>
+    <textarea id="s-notes" placeholder="Details, context, sub-points…"></textarea>
+  </div>
+  <div class="sb-footer">
+    <button class="btn btn-primary btn-full" onclick="saveSidebarNode()">Save Changes</button>
+    <button class="btn btn-full btn-del" id="btn-del" onclick="deleteSidebarNode()">Delete Node</button>
+  </div>
+</div>
+
+<!-- NEW / RENAME TREE MODAL -->
+<div class="overlay" id="tree-overlay" onclick="closeTreeModalOnBg(event)">
+  <div class="modal">
+    <h2 id="modal-heading">New Tree</h2>
+    <div class="fg">
+      <label>Tree Name</label>
+      <input id="tree-name-input" type="text" placeholder="e.g. Family Priorities, Work Goals…"
+             onkeydown="if(event.key==='Enter')confirmTreeModal()" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeTreeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmTreeModal()">Create</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════
+const NODE_W     = 210;
+const NODE_H     = 120;  // used for layout spacing
+const V_GAP      = 80;
+const H_GAP      = 36;
+const PAD        = 60;
+
+const TYPE_COLOR = {
+  root:     '#6c63ff',
+  area:     '#00d4aa',
+  factor:   '#ffbf47',
+  solution: '#3b82f6',
+  action:   '#ec4899',
+};
+const TYPE_BG = {
+  root:     'rgba(108,99,255,.15)',
+  area:     'rgba(0,212,170,.12)',
+  factor:   'rgba(255,191,71,.12)',
+  solution: 'rgba(59,130,246,.12)',
+  action:   'rgba(236,72,153,.12)',
+};
+const TYPE_LABEL = { root:'Root', area:'Area', factor:'Factor', solution:'Solution', action:'Action' };
+
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const SEED_TREES = [{ id:1, name:'Family Priorities', createdAt:'2026-05-24' }];
+const SEED_NODES = [
+  { id:1,  treeId:1, parentId:null, title:'Family Priorities',         type:'root',     notes:'Keeping our priorities aligned as a family.',              collapsed:false },
+  { id:2,  treeId:1, parentId:1,   title:'Faith & Spiritual Growth',  type:'area',     notes:'Growing together in faith as our foundation.',             collapsed:false },
+  { id:3,  treeId:1, parentId:1,   title:'Finances',                  type:'area',     notes:'Building financial stability and margin.',                 collapsed:false },
+  { id:4,  treeId:1, parentId:1,   title:'Health & Wellness',         type:'area',     notes:'Physical and mental health as a family.',                  collapsed:false },
+  { id:5,  treeId:1, parentId:1,   title:'Relationships',             type:'area',     notes:'Prioritizing deep connection with each other.',            collapsed:false },
+  { id:6,  treeId:1, parentId:2,   title:'Daily devotions together',  type:'factor',   notes:'Consistency is the gap area right now.',                   collapsed:false },
+  { id:7,  treeId:1, parentId:2,   title:'Church community involvement', type:'factor', notes:'Finding the right level of commitment.',                  collapsed:false },
+  { id:8,  treeId:1, parentId:3,   title:'Budget gaps to address',    type:'factor',   notes:'Spending tracking needs improvement.',                     collapsed:false },
+  { id:9,  treeId:1, parentId:3,   title:'Build emergency fund',      type:'solution', notes:'Target: 3 months of expenses saved.',                      collapsed:false },
+  { id:10, treeId:1, parentId:3,   title:'Monthly budget review',     type:'action',   notes:'Schedule the 1st of each month, 30 min together.',        collapsed:false },
+  { id:11, treeId:1, parentId:4,   title:'Inconsistent exercise',     type:'factor',   notes:'Morning routine falls apart mid-week.',                    collapsed:false },
+  { id:12, treeId:1, parentId:4,   title:'Start meal planning',       type:'action',   notes:'Sunday prep session — 30 minutes max.',                   collapsed:false },
+  { id:13, treeId:1, parentId:5,   title:'Quality time crowded out',  type:'factor',   notes:'Screens and busyness are the main culprits.',              collapsed:false },
+  { id:14, treeId:1, parentId:5,   title:'Weekly family night',       type:'action',   notes:'Friday evenings — board games, dinner together.',          collapsed:false },
+];
+
+function loadTrees() { try { const r = localStorage.getItem('mindtree_trees'); return r ? JSON.parse(r) : SEED_TREES; } catch { return SEED_TREES; } }
+function loadNodes() { try { const r = localStorage.getItem('mindtree_nodes'); return r ? JSON.parse(r) : SEED_NODES; } catch { return SEED_NODES; } }
+function saveTrees() { localStorage.setItem('mindtree_trees', JSON.stringify(trees)); }
+function saveNodes() { localStorage.setItem('mindtree_nodes', JSON.stringify(nodes)); }
+
+let trees          = loadTrees();
+let nodes          = loadNodes();
+let activeTreeId   = trees.length ? trees[0].id : null;
+let selectedId     = null;
+let sidebarId      = null;
+let _positions     = {}; // visible positions used by drawSVG
+let _posCache      = {}; // stable positions for ALL nodes; never cleared except on tree switch
+let _treeModalMode = 'new'; // 'new' | 'rename'
+let _renameTreeId  = null;
+
+// ═══════════════════════════════════════
+// LAYOUT ENGINE
+// ═══════════════════════════════════════
+
+// Direct children whose parent is not collapsed (what the user can currently see)
+function visChildren(nodeId) {
+  const n = nodes.find(x => x.id === nodeId);
+  if (!n || n.collapsed) return [];
+  return nodes.filter(x => x.treeId === activeTreeId && x.parentId === nodeId);
+}
+
+// All direct children regardless of collapse state
+function allChildren(nodeId) {
+  return nodes.filter(x => x.treeId === activeTreeId && x.parentId === nodeId);
+}
+
+// Subtree width using ONLY visible nodes — collapsed nodes contribute just NODE_W,
+// keeping the initial layout compact regardless of how deep the hidden subtrees are.
+function subtreeWVis(id, cache) {
+  if (cache[id] !== undefined) return cache[id];
+  const kids = visChildren(id);
+  if (!kids.length) { cache[id] = NODE_W; return NODE_W; }
+  const total = kids.reduce((s, k) => s + subtreeWVis(k.id, cache), 0) + (kids.length - 1) * H_GAP;
+  const w = Math.max(NODE_W, total);
+  cache[id] = w;
+  return w;
+}
+
+// Initial Reingold-Tilford pass — only places currently-visible nodes into _posCache.
+// Collapsed nodes are treated as leaves, so they take exactly NODE_W of horizontal space.
+function placeVis(id, x, y, wCache) {
+  const sw = wCache[id];
+  _posCache[id] = { x: x + (sw - NODE_W) / 2, y };
+  const kids = visChildren(id);
+  if (!kids.length) return;
+  const totalKidW = kids.reduce((s, k) => s + wCache[k.id], 0) + (kids.length - 1) * H_GAP;
+  let cx = x + (sw - totalKidW) / 2;
+  for (const k of kids) {
+    placeVis(k.id, cx, y + NODE_H + V_GAP, wCache);
+    cx += wCache[k.id] + H_GAP;
+  }
+}
+
+// Place any nodes that don't yet have a cached position (newly expanded or newly added).
+// They are placed centered below their parent, or to the right of the rightmost
+// already-placed sibling — without moving any existing node.
+function placeNewNodes(parentId) {
+  const ppos = _posCache[parentId];
+  if (!ppos) return;
+  const kids     = allChildren(parentId);
+  const unplaced = kids.filter(k => !_posCache[k.id]);
+  if (unplaced.length) {
+    const placed = kids.filter(k => _posCache[k.id]);
+    const baseY  = ppos.y + NODE_H + V_GAP;
+    let nextX;
+    if (placed.length) {
+      const rightmost = placed.reduce((best, k) => (_posCache[k.id].x > _posCache[best.id].x ? k : best));
+      nextX = _posCache[rightmost.id].x + NODE_W + H_GAP;
+    } else {
+      // No siblings placed yet — center the batch under the parent
+      const totalW = unplaced.length * NODE_W + (unplaced.length - 1) * H_GAP;
+      nextX = ppos.x + NODE_W / 2 - totalW / 2;
+    }
+    for (const k of unplaced) {
+      _posCache[k.id] = { x: nextX, y: baseY };
+      nextX += NODE_W + H_GAP;
+    }
+  }
+  // Recurse so grandchildren of newly-placed nodes also get positions if visible
+  for (const k of kids) placeNewNodes(k.id);
+}
+
+// Group each parent's visible children into a "band" (an atomic left/right extent).
+// At each depth level, sort bands left-to-right and push any band that overlaps
+// the previous band's right edge — moving all nodes in the band AND their subtrees
+// together as a single unit. Nodes that are not overlapping are never touched.
+function resolveOverlaps() {
+  // Build bands: key = "parentId:y" so each parent's children form one band
+  const bandMap = new Map();
+  for (const [sid, pos] of Object.entries(_posCache)) {
+    const id   = Number(sid);
+    const node = nodes.find(n => n.id === id);
+    if (!node || !isVisible(node)) continue;
+    const key = `${node.parentId ?? '__root__'}:${Math.round(pos.y)}`;
+    if (!bandMap.has(key)) bandMap.set(key, { ids: [], minX: Infinity, maxX: -Infinity });
+    const b = bandMap.get(key);
+    b.ids.push(id);
+    if (pos.x           < b.minX) b.minX = pos.x;
+    if (pos.x + NODE_W  > b.maxX) b.maxX = pos.x + NODE_W;
+  }
+
+  // Collect bands per y-level and resolve left-to-right
+  const byY = new Map();
+  for (const [key, band] of bandMap) {
+    const y = Number(key.split(':')[1]);
+    if (!byY.has(y)) byY.set(y, []);
+    byY.get(y).push(band);
+  }
+
+  for (const bands of byY.values()) {
+    if (bands.length < 2) continue;
+    // Sort by leftmost edge; use first id as tiebreaker for stability
+    bands.sort((a, b) => a.minX - b.minX || a.ids[0] - b.ids[0]);
+
+    let rightEdge = bands[0].maxX;
+    for (let i = 1; i < bands.length; i++) {
+      const band   = bands[i];
+      const needed = rightEdge + H_GAP;
+      if (band.minX < needed) {
+        const delta = needed - band.minX;
+        // Shift every node in this band AND its descendants (keeps subtrees intact)
+        for (const id of band.ids) shiftSubtree(id, delta);
+        band.minX += delta;
+        band.maxX += delta;
+      }
+      rightEdge = band.maxX;
+    }
+  }
+}
+
+// Translate a node and ALL its descendants by deltaX — including collapsed children
+// so they stay correctly positioned relative to their parent when re-expanded.
+function shiftSubtree(id, deltaX) {
+  const p = _posCache[id];
+  if (p) _posCache[id] = { x: p.x + deltaX, y: p.y };
+  for (const k of allChildren(id)) shiftSubtree(k.id, deltaX);
+}
+
+// Orchestrates layout. Runs the compact initial pass once per tree load;
+// after that only fills in positions for nodes added/expanded since last pass,
+// then resolves any row-level overlaps that the new placement created.
+function computeLayout() {
+  const root = nodes.find(n => n.treeId === activeTreeId && n.parentId === null);
+  if (!root) return;
+  if (!_posCache[root.id]) {
+    // First render for this tree: compact Reingold-Tilford on visible nodes only
+    const wc = {};
+    subtreeWVis(root.id, wc);
+    placeVis(root.id, PAD, PAD, wc);
+  } else {
+    // Subsequent renders: place new nodes, then fix any overlaps they created
+    placeNewNodes(root.id);
+    resolveOverlaps();
+  }
+}
+
+// True if every ancestor is non-collapsed — i.e., this node should be rendered
+function isVisible(node) {
+  if (node.parentId === null) return true;
+  const parent = nodes.find(n => n.id === node.parentId);
+  if (!parent) return true;
+  if (parent.collapsed) return false;
+  return isVisible(parent);
+}
+
+// ═══════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render() {
+  const wrap  = document.getElementById('canvas-inner');
+  const empty = document.getElementById('empty-state');
+  wrap.querySelectorAll('.node').forEach(n => n.remove());
+  document.getElementById('svg-lines').innerHTML = '';
+
+  if (!activeTreeId || !trees.length) { empty.style.display = 'flex'; return; }
+  empty.style.display = 'none';
+
+  // Fill _posCache (no-op after first render for this tree unless new nodes were added)
+  computeLayout();
+  if (!Object.keys(_posCache).length) return;
+
+  // Only render nodes that are actually reachable (all ancestors non-collapsed)
+  _positions = {};
+  for (const [id, pos] of Object.entries(_posCache)) {
+    const node = nodes.find(n => n.id === Number(id));
+    if (node && isVisible(node)) {
+      _positions[id] = pos;
+      createNodeEl(node, pos.x, pos.y);
+    }
+  }
+
+  // Draw SVG connectors in next frame (needs offsetHeight)
+  requestAnimationFrame(drawSVG);
+}
+
+function drawSVG() {
+  const svg = document.getElementById('svg-lines');
+  const wrap = document.getElementById('canvas-inner');
+  let maxX = 0, maxY = 0;
+  const paths = [];
+
+  for (const [id, pos] of Object.entries(_positions)) {
+    const node = nodes.find(n => n.id === Number(id));
+    if (!node) continue;
+    const el = document.getElementById('n' + id);
+    const h  = el ? el.offsetHeight : NODE_H;
+    maxX = Math.max(maxX, pos.x + NODE_W);
+    maxY = Math.max(maxY, pos.y + h);
+
+    if (node.parentId === null) continue;
+    // Parent is always visible when child is visible; read its position from cache
+    const pp  = _posCache[node.parentId];
+    const pel = document.getElementById('n' + node.parentId);
+    if (!pp || !pel) continue;
+    const ph = pel.offsetHeight;
+
+    const x1 = pp.x + NODE_W / 2,  y1 = pp.y + ph;
+    const x2 = pos.x + NODE_W / 2, y2 = pos.y;
+    const mid = (y1 + y2) / 2;
+    const col = TYPE_COLOR[node.type] || '#6c63ff';
+    paths.push(`<path d="M${x1},${y1} C${x1},${mid} ${x2},${mid} ${x2},${y2}" fill="none" stroke="${col}" stroke-width="2" stroke-opacity="0.5" stroke-linecap="round"/>`);
+  }
+
+  const cw = maxX + PAD, ch = maxY + PAD;
+  wrap.style.width  = cw + 'px';
+  wrap.style.height = ch + 'px';
+  svg.setAttribute('width',   cw);
+  svg.setAttribute('height',  ch);
+  svg.setAttribute('viewBox', `0 0 ${cw} ${ch}`);
+  svg.innerHTML = paths.join('');
+}
+
+function createNodeEl(node, x, y) {
+  const col   = TYPE_COLOR[node.type]  || '#6c63ff';
+  const bg    = TYPE_BG[node.type]     || 'rgba(108,99,255,.15)';
+  const label = TYPE_LABEL[node.type]  || node.type;
+  const allKids = nodes.filter(k => k.treeId === activeTreeId && k.parentId === node.id);
+
+  const toggleBtn = allKids.length
+    ? `<button class="node-toggle" onclick="toggleCollapse(${node.id},event)">${node.collapsed ? '▶' : '▼'}</button>`
+    : '';
+  const hiddenBadge = (node.collapsed && allKids.length)
+    ? `<div class="node-hidden">▶ ${allKids.length} branch${allKids.length > 1 ? 'es' : ''} hidden</div>`
+    : '';
+  const notesEl = node.notes
+    ? `<div class="node-notes">${esc(node.notes)}</div>`
+    : '';
+
+  const el = document.createElement('div');
+  el.className = 'node' + (selectedId === node.id ? ' selected' : '');
+  el.id        = 'n' + node.id;
+  el.style.left = x + 'px';
+  el.style.top  = y + 'px';
+  el.innerHTML = `
+    <div class="node-bar" style="background:${col}"></div>
+    <div class="node-body">
+      <div class="node-head">
+        <div class="node-title">${esc(node.title)}</div>
+        ${toggleBtn}
+      </div>
+      <span class="node-badge" style="background:${bg};color:${col}">${label}</span>
+      ${notesEl}
+      ${hiddenBadge}
+      <div class="node-actions">
+        <button class="nac" onclick="addChild(${node.id},event)">+ Child</button>
+        <button class="nac del" onclick="deleteNode(${node.id},event)">✕</button>
+      </div>
+    </div>`;
+
+  el.addEventListener('click', e => {
+    if (e.target.closest('button')) return;
+    selectNode(node.id);
+  });
+
+  document.getElementById('canvas-inner').appendChild(el);
+}
+
+// ═══════════════════════════════════════
+// TREE TABS
+// ═══════════════════════════════════════
+function renderTabs() {
+  document.getElementById('tree-tabs').innerHTML = trees.map(t =>
+    `<button class="tree-tab${t.id === activeTreeId ? ' active' : ''}"
+             onclick="switchTree(${t.id})"
+             ondblclick="startRename(${t.id})"
+             title="Double-click to rename">${esc(t.name)}</button>`
+  ).join('');
+}
+
+function switchTree(id) {
+  activeTreeId = id;
+  selectedId   = null;
+  _posCache    = {}; // clear so new tree gets a fresh full layout pass
+  closeSidebar();
+  renderTabs();
+  render();
+  setTimeout(fitTree, 80);
+}
+
+// ═══════════════════════════════════════
+// NODE ACTIONS
+// ═══════════════════════════════════════
+function selectNode(id) {
+  selectedId = id;
+  document.querySelectorAll('.node').forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById('n' + id);
+  if (el) el.classList.add('selected');
+  const node = nodes.find(n => n.id === id);
+  if (node) openSidebar(node);
+}
+
+function openSidebar(node) {
+  sidebarId = node.id;
+  document.getElementById('s-title').value = node.title;
+  document.getElementById('s-type').value  = node.type;
+  document.getElementById('s-notes').value = node.notes || '';
+  const hasKids = nodes.some(n => n.treeId === activeTreeId && n.parentId === node.id);
+  document.getElementById('btn-del').textContent = hasKids ? 'Delete Node + Children' : 'Delete Node';
+  document.getElementById('sidebar').classList.add('open');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  selectedId = null;
+  sidebarId  = null;
+  document.querySelectorAll('.node').forEach(el => el.classList.remove('selected'));
+}
+
+function saveSidebarNode() {
+  if (!sidebarId) return;
+  const idx = nodes.findIndex(n => n.id === sidebarId);
+  if (idx < 0) return;
+  nodes[idx] = { ...nodes[idx],
+    title: document.getElementById('s-title').value.trim() || nodes[idx].title,
+    type:  document.getElementById('s-type').value,
+    notes: document.getElementById('s-notes').value.trim(),
+  };
+  saveNodes();
+  const kept = sidebarId;
+  render();
+  requestAnimationFrame(() => selectNode(kept));
+}
+
+function deleteSidebarNode() { if (sidebarId) deleteNode(sidebarId, null); }
+
+function deleteNode(id, e) {
+  if (e) e.stopPropagation();
+  const node = nodes.find(n => n.id === id);
+  if (!node) return;
+  const kids = nodes.filter(n => n.treeId === activeTreeId && n.parentId === id);
+  const msg  = kids.length ? `Delete "${node.title}" and all its branches?` : `Delete "${node.title}"?`;
+  if (!confirm(msg)) return;
+  pruneSubtree(id);
+  if (sidebarId === id) closeSidebar();
+  saveNodes();
+  render();
+}
+
+function pruneSubtree(id) {
+  nodes.filter(n => n.treeId === activeTreeId && n.parentId === id).forEach(k => pruneSubtree(k.id));
+  nodes = nodes.filter(n => n.id !== id);
+  delete _posCache[id]; // keep cache consistent with node list
+}
+
+function addChild(parentId, e) {
+  if (e) e.stopPropagation();
+  const parent = nodes.find(n => n.id === parentId);
+  if (!parent) return;
+  const typeNext = { root:'area', area:'factor', factor:'solution', solution:'action', action:'action' };
+  const newNode  = { id: Date.now(), treeId: activeTreeId, parentId, title: 'New Node', type: typeNext[parent.type] || 'factor', notes: '', collapsed: false };
+  nodes.push(newNode);
+
+  // Seed position before render so siblings don't shift:
+  // Append to the right of the rightmost existing sibling, or center under parent if first child.
+  const ppos     = _posCache[parentId] || { x: PAD, y: PAD };
+  const siblings = nodes.filter(n => n.treeId === activeTreeId && n.parentId === parentId && n.id !== newNode.id);
+  if (siblings.length) {
+    const rightmost = siblings.reduce((best, s) => {
+      const sp = _posCache[s.id]; return (sp && (!best || sp.x > _posCache[best.id]?.x)) ? s : best;
+    }, null);
+    const rx = rightmost && _posCache[rightmost.id] ? _posCache[rightmost.id].x : ppos.x;
+    _posCache[newNode.id] = { x: rx + NODE_W + H_GAP, y: ppos.y + NODE_H + V_GAP };
+  } else {
+    _posCache[newNode.id] = { x: ppos.x, y: ppos.y + NODE_H + V_GAP };
+  }
+
+  // Expand parent if collapsed
+  const pi = nodes.findIndex(n => n.id === parentId);
+  if (pi >= 0) nodes[pi].collapsed = false;
+  saveNodes();
+  render();
+  setTimeout(() => { selectNode(newNode.id); document.getElementById('s-title').select(); }, 80);
+}
+
+function toggleCollapse(id, e) {
+  e.stopPropagation();
+  const i = nodes.findIndex(n => n.id === id);
+  if (i >= 0) nodes[i].collapsed = !nodes[i].collapsed;
+  saveNodes();
+  render();
+}
+
+// ═══════════════════════════════════════
+// TREE MANAGEMENT
+// ═══════════════════════════════════════
+function openNewTreeModal() {
+  _treeModalMode = 'new';
+  document.getElementById('modal-heading').textContent = 'New Tree';
+  document.getElementById('tree-name-input').value = '';
+  document.querySelector('#tree-overlay .btn-primary').textContent = 'Create';
+  document.getElementById('tree-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('tree-name-input').focus(), 50);
+}
+
+function startRename(treeId) {
+  _treeModalMode = 'rename';
+  _renameTreeId  = treeId;
+  const t = trees.find(x => x.id === treeId);
+  document.getElementById('modal-heading').textContent = 'Rename Tree';
+  document.getElementById('tree-name-input').value = t ? t.name : '';
+  document.querySelector('#tree-overlay .btn-primary').textContent = 'Rename';
+  document.getElementById('tree-overlay').classList.add('open');
+  setTimeout(() => { const inp = document.getElementById('tree-name-input'); inp.focus(); inp.select(); }, 50);
+}
+
+function closeTreeModal() { document.getElementById('tree-overlay').classList.remove('open'); }
+function closeTreeModalOnBg(e) { if (e.target === document.getElementById('tree-overlay')) closeTreeModal(); }
+
+function confirmTreeModal() {
+  const name = document.getElementById('tree-name-input').value.trim();
+  if (!name) { alert('Enter a name.'); return; }
+  if (_treeModalMode === 'rename') {
+    const ti = trees.findIndex(t => t.id === _renameTreeId);
+    if (ti >= 0) trees[ti].name = name;
+    // also update root node title
+    const ri = nodes.findIndex(n => n.treeId === _renameTreeId && n.parentId === null);
+    if (ri >= 0) nodes[ri].title = name;
+    saveTrees(); saveNodes();
+    renderTabs(); render();
+  } else {
+    const treeId = Date.now(), rootId = treeId + 1;
+    trees.push({ id: treeId, name, createdAt: new Date().toISOString().slice(0,10) });
+    nodes.push({ id: rootId, treeId, parentId: null, title: name, type: 'root', notes: '', collapsed: false });
+    saveTrees(); saveNodes();
+    activeTreeId = treeId;
+    _posCache    = {}; // fresh layout for new tree
+    renderTabs();
+    render();
+    setTimeout(fitTree, 100);
+  }
+  closeTreeModal();
+}
+
+// ═══════════════════════════════════════
+// PAN & ZOOM
+// ═══════════════════════════════════════
+let tx = 0, ty = 0, scale = 1;
+let panning = false, panStart = { x:0, y:0 };
+
+function applyXform() {
+  document.getElementById('canvas-inner').style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
+  document.getElementById('zoom-label').textContent = Math.round(scale * 100) + '%';
+}
+
+function zoomBy(delta, cx, cy) {
+  const wrap = document.getElementById('canvas-wrap');
+  const rect = wrap.getBoundingClientRect();
+  const px   = cx !== undefined ? cx - rect.left : rect.width  / 2;
+  const py   = cy !== undefined ? cy - rect.top  : rect.height / 2;
+  const ns   = Math.min(2.5, Math.max(0.18, scale + delta));
+  const r    = ns / scale;
+  tx = px - r * (px - tx);
+  ty = py - r * (py - ty);
+  scale = ns;
+  applyXform();
+}
+
+function fitTree() {
+  const inner = document.getElementById('canvas-inner');
+  const wrap  = document.getElementById('canvas-wrap');
+  const cw    = parseFloat(inner.style.width)  || 800;
+  const ch    = parseFloat(inner.style.height) || 600;
+  const ww    = wrap.clientWidth,  wh = wrap.clientHeight;
+  scale = Math.min(ww / cw, wh / ch, 1) * 0.88;
+  scale = Math.max(0.18, Math.min(2.5, scale));
+  tx = (ww - cw * scale) / 2;
+  ty = (wh - ch * scale) / 2;
+  applyXform();
+}
+
+const canvasWrap = document.getElementById('canvas-wrap');
+canvasWrap.addEventListener('wheel', e => { e.preventDefault(); zoomBy(e.deltaY > 0 ? -0.1 : 0.1, e.clientX, e.clientY); }, { passive: false });
+
+canvasWrap.addEventListener('mousedown', e => {
+  if (e.target.closest('.node') || e.target.closest('.sidebar')) return;
+  panning = true;
+  panStart = { x: e.clientX - tx, y: e.clientY - ty };
+  canvasWrap.style.cursor = 'grabbing';
+});
+window.addEventListener('mousemove', e => {
+  if (!panning) return;
+  tx = e.clientX - panStart.x;
+  ty = e.clientY - panStart.y;
+  applyXform();
+});
+window.addEventListener('mouseup', () => { if (panning) { panning = false; canvasWrap.style.cursor = 'grab'; } });
+
+canvasWrap.addEventListener('click', e => {
+  if (!e.target.closest('.node') && !e.target.closest('.sidebar')) closeSidebar();
+});
+
+// ═══════════════════════════════════════
+// KEYBOARD
+// ═══════════════════════════════════════
+document.addEventListener('keydown', e => {
+  const inField = ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+  if (e.key === 'Escape')  { closeSidebar(); closeTreeModal(); }
+  if (!inField && e.key === 'Delete' && selectedId) deleteNode(selectedId, null);
+  if (!inField && e.key === 'Enter'  && selectedId) addChild(selectedId, null);
+  if ((e.ctrlKey||e.metaKey) && e.key === '=') { e.preventDefault(); zoomBy(0.12); }
+  if ((e.ctrlKey||e.metaKey) && e.key === '-') { e.preventDefault(); zoomBy(-0.12); }
+  if ((e.ctrlKey||e.metaKey) && e.key === '0') { e.preventDefault(); fitTree(); }
+});
+
+// ═══════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════
+renderTabs();
+render();
+setTimeout(fitTree, 150);
+</script>
+</body>
+</html>

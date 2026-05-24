@@ -1,0 +1,219 @@
+{
+  "main": {
+    "id": "846db373ab877913",
+    "type": "split",
+    "children": [
+      {
+        "id": "8d57eedd8fc6298e",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "4430b3c16350376e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "NewGroove/truth/the-new-law-of-the-spirit.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "the-new-law-of-the-spirit"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "705b23f7395b263a",
+    "type": "split",
+    "children": [
+      {
+        "id": "788b970bb9ad1570",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "213b67945d05cf98",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "3e9ea20f7dd3ad96",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "be3989adbbef7d94",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "215692e68db2fb54",
+    "type": "split",
+    "children": [
+      {
+        "id": "9c358eec0b8fb3ca",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "3be6a1d8c4205938",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Welcome.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for Welcome"
+            }
+          },
+          {
+            "id": "bb5b8c356b6c4a0d",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Welcome.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from Welcome"
+            }
+          },
+          {
+            "id": "6e5e766a4b8a1269",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "d77e2d43cdd6cd2d",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "51ef610e21c7d2eb",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Welcome.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of Welcome"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "4430b3c16350376e",
+  "lastOpenFiles": [
+    "NewGroove/mylife/being-enough.md",
+    "NewGroove/mylife/my-conscience.md",
+    "NewGroove/truth/the-heart-of-the-gospel.md",
+    "NewGroove/truth/the-new-law-of-the-spirit.md",
+    "NewGroove/truth/mark.md",
+    "NewGroove/truth/hi.md",
+    "NewGroove/truth/faith-like-a-mustard-seed.md",
+    "NewGroove/mylife/daily.md",
+    "Hey.md",
+    "Untitled.base",
+    "NewGroove/mylife/anything.md",
+    "NewGroove/mylife/cabbages-cause-stinky-feat.md",
+    "NewGroove/mylife/cabbages.md",
+    "NewGroove/mylife/my-stinky-feet.md",
+    "NewGroove/truth/3.md",
+    "NewGroove/truth/1.md",
+    "NewGroove/mylife",
+    "NewGroove/truth/please.md",
+    "NewGroove/truth/be_1779483137870.md",
+    "NewGroove/truth/yea_1779483017791.md",
+    "NewGroove/truth/1779481391053.md",
+    "NewGroove/truth/1779482768586.md",
+    "NewGroove/truth/1779481679305.md",
+    "NewGroove/truth/1779482322709.md",
+    "NewGroove/truth/1779482434358.md",
+    "NewGroove/truth/1779481625677.md",
+    "NewGroove/truth",
+    "NewGroove",
+    "Untitled",
+    "Welcome.md"
+  ]
+}

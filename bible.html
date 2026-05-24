@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sharing God's Word</title>
+  <style>
+    :root {
+      --bg:         #faf6ef;
+      --surface:    #ffffff;
+      --surface2:   #f5ede0;
+      --border:     #ddd0b8;
+      --gold:       #c8921f;
+      --gold-light: #f0d070;
+      --deep:       #1c2e4a;
+      --text:       #2a1a0a;
+      --text-muted: #8a7260;
+      --text-dim:   #6b5c4e;
+      --radius:     16px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(28,46,74,.96);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(200,146,31,.3);
+      padding: 0 32px; height: 62px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      color: rgba(255,255,255,.55); text-decoration: none;
+      font-size: 12.5px; padding: 5px 10px; border-radius: 7px;
+      border: 1px solid transparent; transition: all .15s; flex-shrink: 0;
+    }
+    .back-btn:hover { color: var(--gold-light); border-color: rgba(200,146,31,.4); }
+    .logo { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .logo-icon { font-size: 22px; }
+    .logo-text {
+      font-size: 16px; font-weight: 700;
+      background: linear-gradient(90deg, #f0d070, #ffffff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; white-space: nowrap;
+    }
+    .search-wrap { flex: 1; max-width: 360px; position: relative; }
+    .search-wrap svg {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      color: rgba(255,255,255,.35); pointer-events: none;
+    }
+    #search {
+      width: 100%; background: rgba(255,255,255,.08);
+      border: 1px solid rgba(200,146,31,.3); border-radius: 9px;
+      color: #fff; font-size: 13.5px; padding: 8px 12px 8px 34px;
+      outline: none; transition: border-color .15s;
+    }
+    #search::placeholder { color: rgba(255,255,255,.3); }
+    #search:focus { border-color: var(--gold); }
+    .header-actions { margin-left: auto; display: flex; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 15px; border-radius: 8px; font-size: 13px;
+      font-weight: 500; cursor: pointer; border: none;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), #e8a832); color: #fff; }
+    .btn-gold:hover { opacity: .88; }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg,#0f1d2e 0%,#1c3a5e 25%,#2a5a4a 55%,#6b4c10 78%,#c8921f 100%);
+      background-size: 400% 400%;
+      animation: dawnShift 20s ease-in-out infinite;
+      padding: 72px 32px 60px; text-align: center;
+      transition: padding .3s;
+    }
+    @keyframes dawnShift {
+      0%  { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100%{ background-position: 0% 50%; }
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -80px; left: 50%;
+      transform: translateX(-50%); width: 700px; height: 500px;
+      background: radial-gradient(ellipse, rgba(255,220,100,.16) 0%, transparent 65%);
+      pointer-events: none; animation: glow 7s ease-in-out infinite;
+    }
+    @keyframes glow { 0%,100%{ opacity:.7; } 50%{ opacity:1; } }
+    .hero-symbol {
+      font-size: 52px; display: block; margin-bottom: 14px;
+      filter: drop-shadow(0 0 20px rgba(255,210,80,.5));
+      animation: float 5s ease-in-out infinite;
+      transition: opacity .3s;
+    }
+    @keyframes float { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-10px); } }
+    .hero h1 {
+      font-size: 32px; font-weight: 800; color: #fff;
+      letter-spacing: -.5px; margin-bottom: 18px;
+      text-shadow: 0 2px 20px rgba(0,0,0,.35);
+      transition: opacity .3s;
+    }
+    .hero-quote-wrap { max-width: 560px; margin: 0 auto; }
+    .hero-verse {
+      font-family: Georgia,'Times New Roman',serif; font-style: italic;
+      font-size: 18px; color: rgba(255,240,185,.92); line-height: 1.75;
+      text-shadow: 0 1px 10px rgba(0,0,0,.4);
+    }
+    .hero-ref { font-size: 13px; color: rgba(255,215,100,.7); letter-spacing: .4px; margin-top: 12px; }
+    .hero-empty { font-size: 14px; color: rgba(255,255,255,.3); font-style: italic; }
+
+    /* ── TAB SWITCHER ── */
+    .tab-switcher {
+      display: flex;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(200,146,31,.28);
+      border-radius: 40px;
+      padding: 3px; gap: 2px;
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      padding: 5px 14px; border-radius: 36px; border: none;
+      background: transparent; color: rgba(255,255,255,.52);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: all .2s; white-space: nowrap; font-family: inherit;
+    }
+    .tab-btn:hover { color: rgba(255,255,255,.85); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold), #e8a832);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+
+    /* ── MAIN ── */
+    main { max-width: 1200px; margin: 0 auto; padding: 28px 32px 0; }
+
+    /* ── TAG BAR ── */
+    .tag-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; }
+    .tag-chip {
+      font-size: 12.5px; padding: 6px 14px; border-radius: 20px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); cursor: pointer; transition: all .15s; font-weight: 500;
+    }
+    .tag-chip:hover { border-color: var(--gold); color: var(--gold); }
+    .tag-chip.active {
+      background: linear-gradient(135deg, var(--gold), #e8a832);
+      border-color: transparent; color: #fff;
+    }
+
+    /* ── GRID ── */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px,1fr)); gap: 20px; }
+
+    /* ── CARD BASE ── */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+    .card:hover {
+      transform: translateY(-3px); box-shadow: 0 14px 44px rgba(0,0,0,.11);
+      border-color: rgba(200,146,31,.45);
+    }
+    .card-banner { height: 148px; position: relative; overflow: hidden; flex-shrink: 0; }
+    .card-banner img { width:100%; height:100%; object-fit:cover; }
+    .card-banner-placeholder {
+      width:100%; height:100%; display:flex; align-items:center;
+      justify-content:center; font-size:58px;
+    }
+    .card-banner-overlay {
+      position:absolute; inset:0;
+      background: linear-gradient(to bottom, transparent 45%, rgba(255,255,255,.55));
+    }
+    .card-body { padding: 20px; flex:1; display:flex; flex-direction:column; gap:12px; }
+    .card-story-title { font-size:13.5px; font-weight:700; color:var(--deep); letter-spacing:-.1px; }
+    .card-tags { display:flex; flex-wrap:wrap; gap:5px; }
+    .ctag {
+      font-size:11px; padding:3px 9px; border-radius:12px;
+      background:var(--surface2); border:1px solid var(--border); color:var(--text-muted);
+    }
+
+    /* Truth card */
+    .card-quote::before {
+      content:'\201C'; font-family:Georgia,serif; font-size:60px;
+      color:var(--gold-light); line-height:.75; display:block;
+      margin-bottom:-6px; opacity:.65;
+    }
+    .card-verse {
+      font-family: Georgia,'Times New Roman',serif; font-style:italic;
+      font-size:14.5px; line-height:1.75; color:var(--text);
+    }
+    .card-ref { font-size:13px; font-weight:600; color:var(--gold); }
+    .card-translation { font-size:11px; font-weight:400; color:var(--text-muted); margin-left:4px; }
+
+    /* My Life card */
+    .ml-title { font-size:16px; font-weight:700; color:var(--deep); letter-spacing:-.2px; }
+    .ml-date  { font-size:11.5px; color:var(--gold); font-weight:600; margin-top:-4px; }
+    .ml-entry { font-size:14px; color:var(--text); line-height:1.72; }
+
+    /* Guidance card */
+    .gd-source {
+      font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px;
+      color:var(--gold); display:flex; align-items:center; gap:6px;
+    }
+    .gd-source::before {
+      content:''; display:block; width:18px; height:2px;
+      background:var(--gold); border-radius:2px; flex-shrink:0;
+    }
+    .gd-context { font-size:12px; color:var(--text-muted); font-style:italic; margin-top:-4px; }
+
+    /* ── EXPAND PANEL ── */
+    .expand-panel {
+      display:none; padding:20px; border-top:1px solid var(--border);
+      background:#fffdf8; flex-direction:column; gap:18px;
+      animation: slideDown .2s ease;
+    }
+    @keyframes slideDown { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+    .expand-panel.open { display:flex; }
+    .expand-section h4 {
+      font-size:10.5px; text-transform:uppercase; letter-spacing:.7px;
+      color:var(--gold); font-weight:700; margin-bottom:7px;
+    }
+    .expand-section p { font-size:14px; color:var(--text-dim); line-height:1.7; }
+    .expand-image { width:100%; border-radius:10px; max-height:220px; object-fit:cover; }
+    .image-caption { font-size:12px; color:var(--text-muted); text-align:center; font-style:italic; margin-top:-10px; }
+    .expand-links { display:flex; flex-direction:column; gap:7px; }
+    .ext-link {
+      display:inline-flex; align-items:center; gap:7px; font-size:13px;
+      color:var(--deep); text-decoration:none; padding:8px 13px;
+      border:1px solid var(--border); border-radius:9px; background:var(--surface); transition:all .15s;
+    }
+    .ext-link:hover { border-color:var(--gold); color:var(--gold); }
+
+    /* ── CARD FOOTER ── */
+    .card-footer {
+      padding:11px 18px; border-top:1px solid var(--border);
+      background:var(--surface2); display:flex; align-items:center; gap:7px; flex-wrap:wrap;
+    }
+    .btn-sm {
+      font-size:12px; padding:5px 12px; border-radius:7px;
+      border:1px solid var(--border); background:var(--surface); color:var(--text-muted);
+      cursor:pointer; transition:all .15s; font-weight:500; white-space:nowrap;
+    }
+    .btn-sm:hover  { border-color:var(--gold); color:var(--gold); }
+    .btn-sm.active { background:var(--gold); border-color:var(--gold); color:#fff; }
+    .btn-sm.active:hover { opacity:.85; }
+    .btn-sm.del    { color:#c47a6b; }
+    .btn-sm.del:hover { border-color:#c47a6b; }
+    .btn-pin {
+      font-size:15px; width:30px; height:30px; border-radius:7px;
+      border:1px solid var(--border); background:var(--surface); color:var(--text-muted);
+      cursor:pointer; display:grid; place-items:center; transition:all .15s; flex-shrink:0; line-height:1;
+    }
+    .btn-pin:hover { border-color:var(--gold); color:var(--gold); }
+    .btn-pin.pinned { background:var(--gold); border-color:var(--gold); color:#fff; }
+    .card-date { font-size:11px; color:var(--text-muted); margin-left:auto; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { display:none; text-align:center; padding:90px 20px; }
+    .empty-state .es-icon { font-size:60px; margin-bottom:18px; }
+    .empty-state p { font-size:15px; color:var(--text-muted); max-width:300px; margin:0 auto 22px; line-height:1.6; }
+
+    /* ── READ MODE ── */
+    .read-overlay {
+      display:none; position:fixed; inset:0;
+      background:linear-gradient(160deg,#0a1520 0%,#1c3a5e 45%,#2a5a4a 100%);
+      background-size:400% 400%; animation:dawnShift 20s ease-in-out infinite;
+      z-index:300;
+    }
+    .read-overlay.open { display:block; }
+    .read-close {
+      position:fixed; top:22px; right:22px; background:rgba(255,255,255,.1);
+      border:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.65);
+      width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
+      cursor:pointer; font-size:17px; transition:all .15s; z-index:310;
+    }
+    .read-close:hover { background:rgba(255,255,255,.2); color:#fff; }
+
+    /* scrollable container */
+    .read-scroll { position:absolute; inset:0; overflow-y:auto; scroll-behavior:smooth; }
+    .read-scroll-inner {
+      min-height:100%; display:flex; flex-direction:column; align-items:center;
+      padding-bottom:120px;
+    }
+
+    /* hero block */
+    .read-hero { text-align:center; max-width:720px; width:100%; padding:90px 48px 64px; }
+    .read-symbol  { font-size:52px; margin-bottom:22px; opacity:.85; }
+    .read-title   { font-size:12.5px; text-transform:uppercase; letter-spacing:1.1px; color:rgba(255,215,100,.75); margin-bottom:26px; font-weight:700; }
+    .read-verse   { font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:26px; color:#fff; line-height:1.75; text-shadow:0 2px 14px rgba(0,0,0,.3); margin-bottom:22px; }
+    .read-ref     { font-size:15px; color:rgba(255,215,100,.8); font-weight:600; }
+
+    /* section divider */
+    .read-divider {
+      width:100%; border:none; height:1px; flex-shrink:0;
+      background:linear-gradient(90deg,transparent,rgba(255,215,100,.3),transparent);
+    }
+
+    /* text page blocks */
+    .read-text-block {
+      max-width:720px; width:100%; padding:52px 48px;
+      font-size:19px; color:rgba(255,240,190,.9); line-height:1.85;
+    }
+    .read-text-block p      { margin-bottom:14px; }
+    .read-text-block ul     { padding-left:1.4em; margin-bottom:14px; }
+    .read-text-block li     { margin-bottom:7px; }
+    .read-text-block strong { color:#fff; }
+    .read-inline-link       { color:var(--gold-light); text-decoration:underline; text-underline-offset:3px; transition:color .12s; }
+    .read-inline-link:hover { color:#fff; }
+
+    /* photo: overlay layout */
+    .read-photo-overlay-block {
+      width:100%; max-width:860px; position:relative;
+      border-radius:16px; overflow:hidden; margin:32px 0;
+      flex-shrink:0;
+    }
+    .read-photo-overlay-block img { width:100%; max-height:500px; object-fit:cover; display:block; }
+    .read-photo-caption-bar {
+      position:absolute; bottom:0; left:0; right:0;
+      background:rgba(0,0,0,.6); backdrop-filter:blur(4px);
+      padding:18px 28px; font-size:15px; color:rgba(255,240,190,.92); line-height:1.55;
+    }
+
+    /* photo: split layouts */
+    .read-photo-split {
+      width:100%; max-width:960px; display:flex; align-items:stretch;
+      border-radius:16px; overflow:hidden; margin:32px 0; flex-shrink:0;
+    }
+    .read-photo-split img { width:55%; object-fit:cover; flex-shrink:0; display:block; }
+    .read-photo-split-text {
+      flex:1; padding:40px 36px; background:rgba(10,21,32,.85);
+      display:flex; flex-direction:column; justify-content:center; gap:12px;
+      font-size:17px; color:rgba(255,240,190,.9); line-height:1.75; overflow-y:auto;
+    }
+    .read-photo-split-text p       { margin-bottom:6px; }
+    .read-photo-split-text ul      { padding-left:1.2em; }
+    .read-photo-split-text li      { margin-bottom:4px; }
+    .read-photo-split-text strong  { color:#fff; }
+    .read-photo-split-caption      { font-size:12px; color:rgba(255,215,100,.6); font-style:italic; margin-top:auto; padding-top:16px; }
+
+    /* links section */
+    .read-links-block { max-width:720px; width:100%; padding:48px 48px 0; }
+    .read-section-label {
+      font-size:10.5px; text-transform:uppercase; letter-spacing:.9px;
+      color:rgba(255,215,100,.7); font-weight:700; margin-bottom:16px;
+    }
+    .read-link {
+      display:flex; align-items:center; gap:10px;
+      padding:13px 18px; border:1px solid rgba(255,255,255,.12); border-radius:10px;
+      color:rgba(255,240,190,.9); text-decoration:none; font-size:14px;
+      background:rgba(255,255,255,.04); transition:all .15s; margin-bottom:8px;
+    }
+    .read-link:hover { border-color:rgba(255,215,100,.4); background:rgba(255,255,255,.09); color:var(--gold-light); }
+
+    /* connections section */
+    .read-conn-block { max-width:720px; width:100%; padding:36px 48px 64px; }
+    .read-conn-chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .read-conn-chip {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.15);
+      border-radius:20px; padding:7px 15px; font-size:13px;
+      color:rgba(255,240,190,.8); font-weight:500; cursor:pointer; font-family:inherit;
+      transition:all .15s;
+    }
+    .read-conn-chip:hover { background:rgba(255,215,100,.15); border-color:rgba(255,215,100,.4); color:var(--gold-light); }
+
+    /* ── MODAL ── */
+    .overlay {
+      display:none; position:fixed; inset:0; background:rgba(10,18,30,.75);
+      backdrop-filter:blur(6px); z-index:200; align-items:center; justify-content:center; padding:20px;
+    }
+    .overlay.open { display:flex; }
+    .modal {
+      background:var(--surface); border:1px solid var(--border); border-radius:18px;
+      padding:28px; width:100%; max-width:580px; max-height:92vh; overflow-y:auto;
+      box-shadow:0 32px 100px rgba(0,0,0,.4);
+    }
+    .modal h2 { font-size:20px; font-weight:800; color:var(--deep); margin-bottom:22px; }
+    .modal-section { margin-bottom:24px; }
+    .modal-section-label {
+      font-size:10.5px; text-transform:uppercase; letter-spacing:.7px; color:var(--gold);
+      font-weight:700; margin-bottom:12px; padding-bottom:7px; border-bottom:1px solid var(--border);
+    }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .form-group { display:flex; flex-direction:column; gap:5px; }
+    .form-group.full { grid-column:1/-1; }
+    .form-group label { font-size:12px; font-weight:600; color:var(--text-dim); }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      background:var(--surface2); border:1px solid var(--border); border-radius:8px;
+      color:var(--text); font-size:13.5px; padding:9px 12px; outline:none;
+      font-family:inherit; transition:border-color .15s;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus { border-color:var(--gold); }
+    .form-group textarea { resize:vertical; min-height:80px; }
+    .verse-area { font-family:Georgia,serif; font-style:italic; min-height:100px; }
+
+    /* modal tab visibility — set data-tab on .modal element */
+    .modal[data-tab="truth"]    .mylife-only,
+    .modal[data-tab="truth"]    .guidance-only  { display:none !important; }
+    .modal[data-tab="mylife"]   .truth-only,
+    .modal[data-tab="mylife"]   .guidance-only  { display:none !important; }
+    .modal[data-tab="guidance"] .truth-only,
+    .modal[data-tab="guidance"] .mylife-only    { display:none !important; }
+    /* truth-guidance = visible in truth + guidance, hidden in mylife */
+    .modal[data-tab="mylife"]   .truth-guidance { display:none !important; }
+
+    /* tag/symbol pickers */
+    .tag-check-row { display:flex; flex-wrap:wrap; gap:7px; }
+    .tag-check { display:none; }
+    .tag-check-label {
+      font-size:12px; padding:4px 11px; border-radius:12px;
+      border:1px solid var(--border); background:var(--surface2); color:var(--text-muted);
+      cursor:pointer; transition:all .15s; user-select:none;
+    }
+    .tag-check:checked + .tag-check-label {
+      background:linear-gradient(135deg,var(--gold),#e8a832); border-color:transparent; color:#fff;
+    }
+    .sym-label {
+      font-size:20px; padding:4px 8px; border-radius:8px;
+      border:1px solid var(--border); background:var(--surface2);
+      cursor:pointer; transition:all .15s; user-select:none;
+    }
+    .tag-check:checked + .sym-label { border-color:var(--gold); background:rgba(200,146,31,.12); }
+
+    /* link rows */
+    .link-rows { display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
+    .link-row { display:grid; grid-template-columns:1fr 1.4fr auto; gap:8px; align-items:center; }
+    .link-row input { padding:7px 10px; font-size:13px; }
+    .rm-link {
+      width:30px; height:30px; border-radius:6px; border:1px solid var(--border);
+      background:var(--surface2); color:#c47a6b; cursor:pointer; display:grid;
+      place-items:center; font-size:14px; flex-shrink:0; transition:all .15s;
+    }
+    .rm-link:hover { border-color:#c47a6b; }
+    .add-link-btn {
+      font-size:12.5px; color:var(--gold); background:none;
+      border:1px dashed rgba(200,146,31,.5); border-radius:7px; padding:6px 12px;
+      cursor:pointer; transition:all .15s; display:inline-flex; align-items:center; gap:5px;
+    }
+    .add-link-btn:hover { background:rgba(200,146,31,.08); border-color:var(--gold); }
+    .modal-footer { display:flex; gap:10px; margin-top:24px; justify-content:flex-end; }
+    .btn-cancel {
+      background:var(--surface2); border:1px solid var(--border); color:var(--text-muted);
+      padding:8px 18px; border-radius:8px; cursor:pointer; font-size:13.5px; transition:border-color .15s;
+    }
+    .btn-cancel:hover { border-color:var(--gold); }
+
+    /* ── CONNECTIONS ── */
+    .conn-search-wrap { position: relative; }
+    .conn-dropdown {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; z-index: 60; max-height: 210px; overflow-y: auto;
+      box-shadow: 0 8px 32px rgba(0,0,0,.14); display: none;
+    }
+    .conn-dropdown:not(:empty) { display: block; }
+    .conn-result {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 13px; cursor: pointer; transition: background .1s;
+    }
+    .conn-result + .conn-result { border-top: 1px solid var(--border); }
+    .conn-result:hover { background: var(--surface2); }
+    .conn-tab-icon { font-size: 17px; flex-shrink: 0; }
+    .conn-result-label { font-size: 13px; font-weight: 600; color: var(--text); }
+    .conn-result-sub   { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .conn-result-empty { padding: 12px; font-size: 13px; color: var(--text-muted); text-align: center; }
+    .conn-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .conn-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(200,146,31,.08); border: 1px solid rgba(200,146,31,.3);
+      border-radius: 20px; padding: 4px 10px;
+      font-size: 12.5px; color: var(--gold); font-weight: 500;
+    }
+    .conn-chip-rm {
+      background: none; border: none; color: var(--gold);
+      cursor: pointer; font-size: 15px; line-height: 1; padding: 0; opacity: .7;
+    }
+    .conn-chip-rm:hover { opacity: 1; }
+    .conn-expand-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .conn-card-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 20px; padding: 5px 13px;
+      font-size: 12.5px; color: var(--text-dim); font-weight: 500;
+      cursor: pointer; transition: all .15s; font-family: inherit;
+    }
+    .conn-card-chip:hover { border-color: var(--gold); color: var(--gold); background: rgba(200,146,31,.05); }
+    .conn-card-chip.backlink { border-style: dashed; }
+
+    @keyframes cardPulse {
+      0%   { border-color: var(--border); box-shadow: none; }
+      30%  { border-color: var(--gold);   box-shadow: 0 0 0 5px rgba(200,146,31,.2); }
+      100% { border-color: var(--border); box-shadow: none; }
+    }
+    .card.highlighted { animation: cardPulse 1.8s ease forwards; }
+
+    /* ── ICON BUTTONS ── */
+    .btn-graph {
+      width: 34px; height: 34px; border-radius: 8px;
+      border: 1px solid rgba(200,146,31,.28); background: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.6); cursor: pointer; display: grid;
+      place-items: center; transition: all .15s; flex-shrink: 0;
+    }
+    .btn-graph:hover { border-color: var(--gold); color: var(--gold-light); }
+
+    /* ── OPTIONAL FIELDS ── */
+    .opt-field { display:none !important; }
+    .opt-field.visible { display:block !important; }
+    .form-group.opt-field.visible { display:flex !important; }
+    .opt-field-header { display:flex; justify-content:space-between; align-items:center; }
+    .opt-field-close {
+      background:none; border:none; color:var(--text-muted); cursor:pointer;
+      font-size:18px; line-height:1; padding:0; transition:color .15s;
+    }
+    .opt-field-close:hover { color:#c47a6b; }
+
+    /* ── ADD FIELD STRIP ── */
+    .add-field-strip {
+      display:flex; flex-wrap:wrap; gap:7px; align-items:center;
+      padding:14px 0 4px; border-top:1px solid var(--border); margin-top:4px;
+    }
+    .add-field-label { font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.5px; }
+    .add-field-chip {
+      font-size:12px; padding:5px 11px; border-radius:20px;
+      border:1px solid rgba(200,146,31,.4); background:rgba(200,146,31,.06);
+      color:var(--gold); cursor:pointer; transition:all .15s; white-space:nowrap; font-family:inherit;
+    }
+    .add-field-chip:hover { background:rgba(200,146,31,.14); }
+    .add-field-chip.used { opacity:.35; cursor:default; pointer-events:none; }
+    .add-field-chip.add-page-chip { border-style:dashed; }
+
+    /* ── PAGE BLOCKS (modal) ── */
+    .page-block {
+      background:var(--surface2); border:1px solid var(--border);
+      border-radius:10px; padding:12px 14px; margin-bottom:10px;
+    }
+    .page-block-header {
+      display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;
+    }
+    .page-block-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--gold); }
+    .page-block-rm {
+      background:none; border:none; color:var(--text-muted); cursor:pointer;
+      font-size:18px; line-height:1; padding:0; transition:color .15s;
+    }
+    .page-block-rm:hover { color:#c47a6b; }
+    .page-toolbar { display:flex; gap:5px; margin-bottom:7px; }
+    .page-toolbar-btn {
+      font-size:12px; padding:3px 9px; border-radius:5px;
+      border:1px solid var(--border); background:var(--surface); color:var(--text-dim);
+      cursor:pointer; font-weight:700; transition:all .15s; font-family:inherit;
+    }
+    .page-toolbar-btn:hover { border-color:var(--gold); color:var(--gold); }
+    .page-textarea {
+      width:100%; resize:vertical; min-height:80px;
+      background:var(--surface); border:1px solid var(--border); border-radius:8px;
+      color:var(--text); font-size:13.5px; padding:9px 12px; outline:none;
+      font-family:inherit; transition:border-color .15s;
+    }
+    .page-textarea:focus { border-color:var(--gold); }
+    .page-block input[type="text"] {
+      width:100%; background:var(--surface); border:1px solid var(--border); border-radius:8px;
+      color:var(--text); font-size:13.5px; padding:9px 12px; outline:none;
+      font-family:inherit; transition:border-color .15s; display:block;
+    }
+    .page-block input[type="text"]:focus { border-color:var(--gold); }
+    .page-block .pb-label { font-size:12px; font-weight:600; color:var(--text-dim); margin-bottom:5px; display:block; }
+    .page-block .pb-row { margin-bottom:8px; }
+    .page-photo-layout { display:flex; gap:6px; align-items:center; margin:8px 0 6px; flex-wrap:wrap; }
+    .page-photo-layout span { font-size:11px; color:var(--text-muted); }
+    .page-layout-btn {
+      padding:4px 10px; border-radius:6px; border:1px solid var(--border);
+      background:var(--surface); color:var(--text-muted); cursor:pointer;
+      font-size:11.5px; transition:all .15s; font-family:inherit;
+    }
+    .page-layout-btn.active { background:var(--gold); border-color:var(--gold); color:#fff; }
+    .page-desc-row { margin-top:8px; }
+    .photo-input-row { display:flex; gap:8px; align-items:center; }
+    .photo-input-row .photo-url { flex:1; }
+    .photo-file-btn {
+      width:36px; height:36px; border-radius:8px;
+      border:1px solid var(--border); background:var(--surface2);
+      display:grid; place-items:center; cursor:pointer;
+      font-size:16px; flex-shrink:0; transition:border-color .15s;
+    }
+    .photo-file-btn:hover { border-color:var(--gold); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width:640px) {
+      header { padding:0 16px; gap:10px; }
+      .logo-text { display:none; }
+      main { padding:20px 16px 0; }
+      .hero { padding:48px 20px 40px; }
+      .hero h1 { font-size:24px; }
+      .tab-strip { padding:20px 16px 0; }
+      .tab-btn { padding:8px 14px; font-size:12.5px; }
+      .form-grid { grid-template-columns:1fr; }
+      .link-row { grid-template-columns:1fr auto; }
+      .link-row input:nth-child(2) { display:none; }
+      .read-hero { padding:60px 24px 44px; }
+      .read-verse { font-size:19px; }
+      .read-text-block { font-size:17px; padding:36px 24px; }
+      .read-photo-split { flex-direction:column; }
+      .read-photo-split img { width:100%; max-height:260px; }
+      .read-links-block, .read-conn-block { padding-left:24px; padding-right:24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <a class="back-btn" href="index.html">
+    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Home Base
+  </a>
+  <div class="logo">
+    <span class="logo-icon" id="header-icon">🕊️</span>
+    <span class="logo-text" id="header-title">Sharing God's Word</span>
+  </div>
+  <div class="search-wrap">
+    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input id="search" type="text" placeholder="Search…" autocomplete="off" />
+  </div>
+  <button class="btn-graph" onclick="openSettings()" title="Settings">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+
+  <div class="tab-switcher">
+    <button class="tab-btn active" data-tab="truth"    onclick="switchTab('truth')">✝ The Truth</button>
+    <button class="tab-btn"        data-tab="mylife"   onclick="switchTab('mylife')">📓 My Life</button>
+    <button class="tab-btn"        data-tab="guidance" onclick="switchTab('guidance')">🧭 Guidance</button>
+  </div>
+
+  <div class="header-actions">
+    <button class="btn btn-gold" id="add-btn" onclick="openModal()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <span id="add-label">Add Passage</span>
+    </button>
+  </div>
+</header>
+
+<div id="api-error-banner" style="display:none;background:#2a1a0a;border-bottom:1px solid rgba(200,146,31,.3);color:rgba(255,220,140,.85);font-size:13px;padding:9px 32px;text-align:center;"></div>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <span class="hero-symbol" id="hero-symbol">🕊️</span>
+  <h1 id="hero-title">Sharing God's Word</h1>
+  <div class="hero-quote-wrap">
+    <p class="hero-verse" id="hero-verse" style="display:none"></p>
+    <p class="hero-ref"   id="hero-ref"   style="display:none"></p>
+    <p class="hero-empty" id="hero-empty">Pin a card below to feature it here ☆</p>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<main>
+  <div class="tag-bar" id="tag-bar"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty-state" id="empty-state">
+    <div class="es-icon" id="empty-icon">📖</div>
+    <p id="empty-msg">Your scripture collection is empty. Add your first passage to begin.</p>
+    <button class="btn btn-gold" onclick="openModal()" id="empty-btn">Add First Passage</button>
+  </div>
+</main>
+
+<!-- ── ADD / EDIT MODAL ── -->
+<div class="overlay" id="overlay" onclick="closeModalOnBg(event)">
+  <div class="modal" id="modal" data-tab="truth">
+    <h2><span id="modal-icon">🕊️</span> <span id="modal-title">Add Passage</span></h2>
+
+    <!-- ── SECTION 1: CORE CONTENT ── -->
+    <div class="modal-section">
+      <div class="modal-section-label" id="section1-label">✦ Scripture</div>
+      <div class="form-grid">
+
+        <!-- Truth: optional story title (hidden until added) -->
+        <div class="form-group full opt-field truth-only" data-opt-key="story-title">
+          <div class="opt-field-header">
+            <label for="f-title">Story Title</label>
+            <button class="opt-field-close" type="button" onclick="hideOptField('story-title')" title="Remove">×</button>
+          </div>
+          <input id="f-title" type="text" placeholder="e.g. The Sermon on the Mount" />
+        </div>
+
+        <!-- My Life: title (required) -->
+        <div class="form-group full mylife-only">
+          <label>Title</label>
+          <input id="f-ml-title" type="text" placeholder="What is this about?" />
+        </div>
+
+        <!-- Truth: reference (required) -->
+        <div class="form-group full truth-only">
+          <label>Reference</label>
+          <input id="f-ref" type="text" placeholder="John 3:16" />
+        </div>
+
+        <!-- Truth: translation (optional, hidden until added) -->
+        <div class="form-group full opt-field truth-only" data-opt-key="translation">
+          <div class="opt-field-header">
+            <label for="f-translation">Translation</label>
+            <button class="opt-field-close" type="button" onclick="hideOptField('translation')" title="Remove">×</button>
+          </div>
+          <select id="f-translation">
+            <option>NIV</option><option>KJV</option><option>ESV</option><option>NLT</option>
+            <option>NASB</option><option>AMP</option><option>MSG</option><option>NKJV</option>
+            <option>The Great Adventure Bible (RSV-2CE)</option>
+          </select>
+        </div>
+
+        <!-- Guidance: source (required) -->
+        <div class="form-group full guidance-only">
+          <label>Person / Source</label>
+          <input id="f-source" type="text" placeholder="e.g. C.S. Lewis, The Bible in a Year Podcast…" />
+        </div>
+
+        <!-- Guidance: context (optional, hidden until added) -->
+        <div class="form-group full opt-field guidance-only" data-opt-key="context">
+          <div class="opt-field-header">
+            <label for="f-context">Where I Heard / Read This</label>
+            <button class="opt-field-close" type="button" onclick="hideOptField('context')" title="Remove">×</button>
+          </div>
+          <input id="f-context" type="text" placeholder="e.g. Mere Christianity ch. 3 · Episode 42" />
+        </div>
+
+        <!-- Main text (all tabs) -->
+        <div class="form-group full">
+          <label id="f-text-label">Verse Text</label>
+          <textarea id="f-verse" class="verse-area" placeholder="Paste the scripture here…"></textarea>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── SECTION: THEMES & SYMBOL ── -->
+    <div class="modal-section">
+      <div class="modal-section-label">✦ Themes &amp; Symbol</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Themes</label>
+          <div class="tag-check-row" id="tag-checks"></div>
+        </div>
+        <div class="form-group full">
+          <label>Card Symbol</label>
+          <div class="tag-check-row" id="symbol-row"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION: CONNECTIONS ── -->
+    <div class="modal-section">
+      <div class="modal-section-label">✦ Connections</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Link to Other Cards</label>
+          <div class="conn-search-wrap">
+            <input id="f-conn-search" type="text" placeholder="Search cards by title, verse, source…" autocomplete="off"
+              oninput="searchConns(this.value)" onfocus="searchConns(this.value)" />
+            <div class="conn-dropdown" id="conn-dropdown"></div>
+          </div>
+          <div class="conn-chips" id="conn-chips"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION: PAGES (dynamic blocks) ── -->
+    <div class="modal-section" id="pages-section" style="display:none">
+      <div class="modal-section-label">✦ Pages</div>
+      <div id="pages-container"></div>
+    </div>
+
+    <!-- ── EXTERNAL LINKS (optional section) ── -->
+    <div class="modal-section opt-field" data-opt-key="links" style="margin-bottom:0">
+      <div class="modal-section-label" style="display:flex;justify-content:space-between;align-items:center">
+        <span>✦ External Links</span>
+        <button class="opt-field-close" type="button" onclick="hideOptField('links')" title="Remove">×</button>
+      </div>
+      <div class="link-rows" id="link-rows"></div>
+      <button class="add-link-btn" type="button" onclick="addLinkRow()">+ Add Link</button>
+    </div>
+
+    <!-- ── ADD FIELD STRIP ── -->
+    <div class="add-field-strip">
+      <span class="add-field-label">+ Add</span>
+      <button class="add-field-chip truth-only" id="chip-story-title" onclick="showOptField('story-title')">Story Title</button>
+      <button class="add-field-chip truth-only" id="chip-translation" onclick="showOptField('translation')">Translation</button>
+      <button class="add-field-chip guidance-only" id="chip-context" onclick="showOptField('context')">Context</button>
+      <button class="add-field-chip add-page-chip" onclick="addPageBlock('text')">+ Description</button>
+      <button class="add-field-chip add-page-chip" onclick="addPageBlock('photo')">+ Photo</button>
+      <button class="add-field-chip" id="chip-links" onclick="showOptField('links')">Links</button>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveEntry()">
+        <span id="modal-save-label">Save Passage</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SETTINGS OVERLAY ── -->
+<div class="overlay" id="settings-overlay" onclick="closeSettingsOnBg(event)">
+  <div class="modal" id="settings-modal">
+    <h2>⚙️ Obsidian Connection</h2>
+    <div class="modal-section">
+      <div class="modal-section-label">✦ Local REST API</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>API Key</label>
+          <input id="s-api-key" type="password" placeholder="Paste your Local REST API key…" autocomplete="off" />
+        </div>
+        <div class="form-group full">
+          <label>Vault Folder</label>
+          <input id="s-vault-folder" type="text" placeholder="BibleStudy" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span id="s-test-result" style="font-size:13px;margin-right:auto;padding-left:4px"></span>
+      <button class="btn-cancel" type="button" onclick="testConnection()">Test Connection</button>
+      <button class="btn btn-gold" type="button" onclick="saveSettings()">Save &amp; Connect</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── READ MODE ── -->
+<div class="read-overlay" id="read-overlay">
+  <button class="read-close" onclick="closeReadMode()">✕</button>
+  <div class="read-scroll" id="read-scroll"></div>
+</div>
+
+<script>
+// ── CONSTANTS ─────────────────────────────────────────────────────────────────
+
+const PRESET_TAGS = [
+  'Faith','Love','Hope','Wisdom','Salvation','Creation',
+  'Prayer','Prophecy','Comfort','Courage','Forgiveness',
+  'Grace','Peace','Praise','Miracles','Obedience','Trust',
+  'Nature','Relationships','Growth','Gratitude'
+];
+
+const SYMBOLS = ['🕊️','📖','✨','🌅','🌿','🙏','🌊','🌸','🏔️','🌟','🔥','💧','🌈','🕯️','⭐','🌻','🦋','📓','🧭','💡'];
+
+const BANNER_BG = [
+  'linear-gradient(135deg,#1c2e4a 0%,#2d5a8e 100%)',
+  'linear-gradient(135deg,#2d4a1a 0%,#4a7a2d 100%)',
+  'linear-gradient(135deg,#4a2a1a 0%,#8a5a2d 100%)',
+  'linear-gradient(135deg,#1a2a4a 0%,#2d4a8a 100%)',
+  'linear-gradient(135deg,#3a2a1a 0%,#7a5a2d 100%)',
+  'linear-gradient(135deg,#1a3a2a 0%,#2d7a5a 100%)',
+  'linear-gradient(135deg,#2e1a3a 0%,#5a2d8a 100%)',
+  'linear-gradient(135deg,#2a1a3a 0%,#6b3a7a 100%)',
+];
+
+// per-tab config
+const TAB_CFG = {
+  truth: {
+    key: 'sgw_v2', featKey: 'sgw_featured',
+    symbol: '🕊️', title: "Sharing God's Word",
+    addLabel: 'Add Passage', emptyIcon: '📖',
+    emptyMsg: 'Your scripture collection is empty. Add your first passage to begin.',
+    emptyBtn: 'Add First Passage',
+    section1: '✦ Scripture',
+    textLabel: 'Verse Text', textPlaceholder: 'Paste the scripture here…',
+    reflLabel: 'Personal Reflection', reflPlaceholder: 'Your personal thoughts, prayers, or insights…',
+    modalIcon: '🕊️', modalAdd: 'Add Passage', modalEdit: 'Edit Passage', modalSave: 'Save Passage',
+  },
+  mylife: {
+    key: 'mylife_v1', featKey: 'ml_featured',
+    symbol: '📓', title: 'My Life',
+    addLabel: 'Add Entry', emptyIcon: '📓',
+    emptyMsg: 'Nothing here yet. Start capturing your life and what you\'re learning.',
+    emptyBtn: 'Add First Entry',
+    section1: '✦ Entry',
+    textLabel: 'Entry', textPlaceholder: 'Write about what you\'re learning or experiencing…',
+    reflLabel: 'My Thoughts', reflPlaceholder: 'Reflect on what this means to you…',
+    modalIcon: '📓', modalAdd: 'Add Entry', modalEdit: 'Edit Entry', modalSave: 'Save Entry',
+  },
+  guidance: {
+    key: 'guidance_v1', featKey: 'gd_featured',
+    symbol: '🧭', title: 'Guidance',
+    addLabel: 'Add Guidance', emptyIcon: '🧭',
+    emptyMsg: 'No guidance captured yet. Add wisdom from the people who inspire you.',
+    emptyBtn: 'Add First Entry',
+    section1: '✦ Source &amp; Quote',
+    textLabel: 'Quote or Insight', textPlaceholder: 'The quote or key insight…',
+    reflLabel: 'What This Means to Me', reflPlaceholder: 'How does this speak to you or shape your thinking?',
+    modalIcon: '🧭', modalAdd: 'Add Guidance', modalEdit: 'Edit Guidance', modalSave: 'Save Guidance',
+  },
+};
+
+const SEED_TRUTH = [
+  {
+    id: 1, title: 'The Heart of the Gospel',
+    book: 'John', reference: 'John 3:16', translation: 'NIV',
+    verse: 'For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.',
+    meaning: 'Often called the "Gospel in miniature," this verse captures the entire redemptive story — God\'s love as the motivation, the Incarnation as the act, and eternal life as the gift freely offered to all who believe.',
+    reflection: '', imageUrl: '', imageCaption: '', symbol: '🕊️',
+    tags: ['Love','Salvation','Faith'], links: [], date: '2026-05-22'
+  },
+  {
+    id: 3, title: 'Faith Like a Mustard Seed',
+    book: 'Matthew', reference: 'Matthew 17:20', translation: 'NIV',
+    verse: 'Truly I tell you, if you have faith as small as a mustard seed, you can say to this mountain, "Move from here to there," and it will move. Nothing will be impossible for you.',
+    meaning: 'Jesus uses the mustard seed — the smallest of garden seeds — to illustrate that the size of faith matters far less than the object of that faith. Mountains represent immovable obstacles. The promise is not about our strength but about relying on an all-powerful God.',
+    reflection: '', imageUrl: '', imageCaption: '', symbol: '🌱',
+    tags: ['Faith','Courage','Hope'], links: [], date: '2026-05-22'
+  }
+];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+
+// Settings helpers — API key and vault folder live in localStorage (UI config only)
+function getApiKey()      { return localStorage.getItem('obs_api_key')      || ''; }
+function getVaultFolder() { return localStorage.getItem('obs_vault_folder') || 'BibleStudy'; }
+
+// In-memory cache; loadData() stays synchronous so all render helpers need no changes
+const dataCache = { truth: [], mylife: [], guidance: [] };
+function loadData(tab) { return dataCache[tab]; }
+
+function loadFeatured(tab) {
+  const v = localStorage.getItem(TAB_CFG[tab].featKey);
+  return v ? Number(v) : null;
+}
+
+// ── API LAYER ────────────────────────────────────────────────────────────────
+
+async function api(method, path, body) {
+  const opts = { method, headers: { Authorization: `Bearer ${getApiKey()}` } };
+  if (body !== undefined) { opts.headers['Content-Type'] = 'text/markdown'; opts.body = body; }
+  const res = await fetch(`https://127.0.0.1:27124${path}`, opts);
+  if (!res.ok) throw new Error(res.status);
+  if (method === 'DELETE') return null;
+  const ct = res.headers.get('content-type') || '';
+  return ct.includes('json') ? res.json() : res.text();
+}
+
+function slugify(str) {
+  return (str || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
+}
+
+function cardFilename(tab, card) {
+  let slug = '';
+  if (tab === 'truth')    slug = slugify(card.title || card.reference || '');
+  if (tab === 'mylife')   slug = slugify(card.title || '');
+  if (tab === 'guidance') slug = slugify(card.title || card.source || '');
+  return (slug || String(card.id)) + '.md';
+}
+
+// Markdown serializer: stores full card as JSON in _data; body is human-readable in Obsidian
+function toMarkdown(tab, card) {
+  const { _filename, ...data } = card;
+  const tagsYaml = (data.tags || []).join(', ');
+  return `---\ntags: [${tagsYaml}]\ndate: ${data.date || ''}\n_data: ${JSON.stringify(data)}\n---\n\n${buildMarkdownBody(tab, data)}`;
+}
+
+function buildConnectionLinks(card) {
+  const conns = card.connections || [];
+  if (!conns.length) return '';
+  const links = conns.map(c => {
+    const d = dataCache[c.tab];
+    const e = d ? d.find(x => x.id === c.id) : null;
+    if (!e) return null;
+    const filename = (e._filename || cardFilename(c.tab, e)).replace(/\.md$/, '');
+    return `[[${filename}]]`;
+  }).filter(Boolean);
+  return links.length ? `\n## Connections\n\n${links.join('  ')}\n` : '';
+}
+
+function buildMarkdownBody(tab, card) {
+  let md = '';
+  if (tab === 'truth') {
+    md = `# ${card.reference || ''} · ${card.translation || 'NIV'}\n\n*${card.verse || ''}*\n`;
+  } else if (tab === 'mylife') {
+    md = `# ${card.title || 'Entry'}\n\n${card.entry || ''}\n`;
+  } else {
+    md = `# ${card.source || 'Guidance'}\n\n*${card.quote || ''}*\n`;
+    if (card.context) md += `\n**Source:** ${card.context}\n`;
+  }
+
+  if (card.pages && card.pages.length) {
+    card.pages.forEach((pg, i) => {
+      if (pg.type === 'text' && pg.content)
+        md += `\n## ${i === 0 ? 'Notes' : `Notes ${i + 1}`}\n\n${pg.content}\n`;
+      else if (pg.type === 'photo' && pg.url) {
+        if (pg.description) md += `\n${pg.description}\n`;
+        const isLocal = pg.url.startsWith('data:');
+        md += `\n![${pg.caption || ''}](${isLocal ? 'local-image' : pg.url})\n`;
+      }
+    });
+  } else {
+    if (card.meaning)    md += `\n## Meaning\n\n${card.meaning}\n`;
+    if (card.reflection) md += `\n## Reflection\n\n${card.reflection}\n`;
+    if (card.imageUrl)   md += `\n![${card.imageCaption || ''}](${card.imageUrl})\n`;
+  }
+
+  md += buildConnectionLinks(card);
+  return md;
+}
+
+// Parser: extracts _data JSON line from frontmatter — no YAML library needed
+function fromMarkdown(markdown, filename) {
+  const match = markdown.match(/\n_data: (.+?)[\r\n]/);
+  if (!match) return null;
+  try {
+    const card = JSON.parse(match[1].trim());
+    if (filename) card._filename = filename;
+    return card;
+  } catch { return null; }
+}
+
+async function fetchTab(tab) {
+  const folder = getVaultFolder();
+  let files = [];
+  try {
+    const data = await api('GET', `/vault/${encodeURIComponent(folder)}/${tab}/`);
+    files = (data?.files || []).filter(f => f.endsWith('.md'));
+  } catch(e) {
+    if (String(e.message) !== '404') throw e;
+  }
+  const cards = await Promise.all(files.map(async f => {
+    const md = await api('GET', `/vault/${encodeURIComponent(folder)}/${tab}/${encodeURIComponent(f)}`);
+    return fromMarkdown(md, f);
+  }));
+  dataCache[tab] = cards.filter(Boolean);
+}
+
+async function persistCard(tab, card) {
+  const folder = getVaultFolder();
+  const filename = card._filename || cardFilename(tab, card);
+  card._filename = filename;
+  await api('PUT', `/vault/${encodeURIComponent(folder)}/${tab}/${encodeURIComponent(filename)}`, toMarkdown(tab, card));
+}
+
+async function deleteCard(tab, card) {
+  const folder = getVaultFolder();
+  const filename = card._filename || cardFilename(tab, card);
+  await api('DELETE', `/vault/${encodeURIComponent(folder)}/${tab}/${encodeURIComponent(filename)}`);
+}
+
+async function fetchAllTabs() {
+  await Promise.all(['truth', 'mylife', 'guidance'].map(fetchTab));
+}
+
+
+
+// Error banner helpers
+function showApiError(msg) {
+  const el = document.getElementById('api-error-banner');
+  el.innerHTML = `⚠️ ${msg} — <button onclick="openSettings()" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font-size:inherit;padding:0">Open Settings</button>`;
+  el.style.display = '';
+}
+function hideApiError() { document.getElementById('api-error-banner').style.display = 'none'; }
+
+let activeTab    = 'truth';
+let passages     = [];
+let featuredId   = loadFeatured('truth');
+let editId       = null;
+let activeTag    = 'All';
+let expanded     = new Set();
+let readCard     = null;
+
+// ── TAB SWITCH ───────────────────────────────────────────────────────────────
+
+async function switchTab(tab) {
+  activeTab  = tab;
+  featuredId = loadFeatured(tab);
+  activeTag  = 'All';
+  expanded.clear();
+  editId     = null;
+
+  // update tab buttons
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+
+  // update header
+  const cfg = TAB_CFG[tab];
+  document.getElementById('header-icon').textContent  = cfg.symbol;
+  document.getElementById('header-title').textContent = cfg.title;
+  document.getElementById('add-label').textContent    = cfg.addLabel;
+
+  // update empty state
+  document.getElementById('empty-icon').textContent   = cfg.emptyIcon;
+  document.getElementById('empty-msg').textContent    = cfg.emptyMsg;
+  document.getElementById('empty-btn').textContent    = cfg.emptyBtn;
+
+  try { await fetchTab(tab); hideApiError(); } catch(err) { showApiError('Obsidian is not reachable. Open Obsidian with the Local REST API plugin enabled'); }
+  passages = dataCache[tab];
+  render();
+  loadHero();
+}
+
+// ── HERO ─────────────────────────────────────────────────────────────────────
+
+function loadHero() {
+  const cfg     = TAB_CFG[activeTab];
+  document.getElementById('hero-symbol').textContent = cfg.symbol;
+  document.getElementById('hero-title').textContent  = cfg.title;
+
+  const verseEl = document.getElementById('hero-verse');
+  const refEl   = document.getElementById('hero-ref');
+  const emptyEl = document.getElementById('hero-empty');
+  const p = featuredId ? passages.find(x => x.id === featuredId) : null;
+
+  if (p) {
+    const text = p.verse || p.entry || p.quote || '';
+    const ref  = p.reference
+      ? `— ${p.reference} · ${p.translation}`
+      : p.source ? `— ${p.source}` : p.title ? `— ${p.title}` : '';
+    verseEl.textContent   = '“' + text + '”';
+    refEl.textContent     = ref;
+    verseEl.style.display = '';
+    refEl.style.display   = ref ? '' : 'none';
+    emptyEl.style.display = 'none';
+  } else {
+    verseEl.style.display = 'none';
+    refEl.style.display   = 'none';
+    emptyEl.style.display = '';
+  }
+}
+
+function pinEntry(id) {
+  if (featuredId === id) {
+    featuredId = null;
+    localStorage.removeItem(TAB_CFG[activeTab].featKey);
+  } else {
+    featuredId = id;
+    localStorage.setItem(TAB_CFG[activeTab].featKey, String(id));
+  }
+  loadHero();
+  render();
+}
+
+// ── TAG BAR ──────────────────────────────────────────────────────────────────
+
+function buildTagBar() {
+  const all = new Set(['All']);
+  passages.forEach(p => (p.tags || []).forEach(t => all.add(t)));
+  document.getElementById('tag-bar').innerHTML =
+    [...all].map(t =>
+      `<button class="tag-chip ${t === activeTag ? 'active' : ''}" onclick="setTag('${esc(t)}')">${esc(t)}</button>`
+    ).join('');
+}
+function setTag(t) { activeTag = t; render(); }
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                        .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function bannerBg(id) { return BANNER_BG[id % BANNER_BG.length]; }
+
+function getCardPages(p) {
+  if (p.pages && p.pages.length) return p.pages;
+  const pages = [];
+  if (p.meaning)    pages.push({ type: 'text', content: p.meaning });
+  if (p.reflection) pages.push({ type: 'text', content: p.reflection });
+  if (p.imageUrl)   pages.push({ type: 'photo', url: p.imageUrl, caption: p.imageCaption || '', description: '', layout: 'overlay' });
+  return pages;
+}
+
+function cardBanner(p) {
+  const sym = p.symbol || TAB_CFG[activeTab].symbol;
+  const photo = getCardPages(p).find(pg => pg.type === 'photo' && pg.url && pg.url.length > 10);
+  return photo
+    ? `<div class="card-banner"><img src="${esc(photo.url)}" alt="${esc(photo.caption)}" /><div class="card-banner-overlay"></div></div>`
+    : `<div class="card-banner"><div class="card-banner-placeholder" style="background:${bannerBg(p.id)}">${sym}</div></div>`;
+}
+
+function cardLinks(p) {
+  return (p.links || []).filter(l => l.url).map(l =>
+    `<a class="ext-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">
+      <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      ${esc(l.label || l.url)}
+    </a>`
+  ).join('');
+}
+
+function cardFooter(p, hasExpand) {
+  const isOpen   = expanded.has(p.id);
+  const isPinned = featuredId === p.id;
+  return `<div class="card-footer">
+    <button class="btn-pin ${isPinned ? 'pinned' : ''}" title="${isPinned ? 'Unpin' : 'Pin to hero'}" onclick="pinEntry(${p.id})">${isPinned ? '★' : '☆'}</button>
+    <button class="btn-sm" onclick="openReadMode(${p.id})">Read ✦</button>
+    ${hasExpand ? `<button class="btn-sm ${isOpen ? 'active' : ''}" id="exbtn-${p.id}" onclick="toggleExpand(${p.id})">${isOpen ? 'Close ▲' : 'Explore ▼'}</button>` : ''}
+    <button class="btn-sm" onclick="editEntry(${p.id})">Edit</button>
+    <button class="btn-sm del" onclick="delEntry(${p.id})">✕</button>
+    <span class="card-date">${p.date || ''}</span>
+  </div>`;
+}
+
+function expandPanel(p, sections) {
+  const isOpen = expanded.has(p.id);
+  const links  = cardLinks(p);
+
+  // outgoing connections
+  const conns = (p.connections || []).map(c => {
+    const e = loadData(c.tab).find(x => x.id === c.id);
+    return e ? { entry: e, tab: c.tab } : null;
+  }).filter(Boolean);
+
+  // incoming backlinks (pre-built index)
+  const backs = backlinkIndex[`${activeTab}:${p.id}`] || [];
+
+  const connSection = conns.length ? `
+    <div class="expand-section">
+      <h4>🔗 Connected To</h4>
+      <div class="conn-expand-chips">
+        ${conns.map(c =>
+          `<button class="conn-card-chip" onclick="navigateTo(${c.entry.id},'${c.tab}')">
+            ${TAB_CFG[c.tab].symbol} ${esc(getEntryLabel(c.entry, c.tab))}
+          </button>`).join('')}
+      </div>
+    </div>` : '';
+
+  const backSection = backs.length ? `
+    <div class="expand-section">
+      <h4>↩ Referenced By</h4>
+      <div class="conn-expand-chips">
+        ${backs.map(b =>
+          `<button class="conn-card-chip backlink" onclick="navigateTo(${b.entry.id},'${b.tab}')">
+            ${TAB_CFG[b.tab].symbol} ${esc(getEntryLabel(b.entry, b.tab))}
+          </button>`).join('')}
+      </div>
+    </div>` : '';
+
+  const pagesSections = getCardPages(p).map((pg, i) => {
+    if (pg.type === 'text' && pg.content)
+      return `<div class="expand-section"><h4>${i === 0 ? '✦ Notes' : `✦ Page ${i + 1}`}</h4><p>${esc(pg.content)}</p></div>`;
+    if (pg.type === 'photo' && pg.url)
+      return `<div class="expand-section"><img class="expand-image" src="${esc(pg.url)}" alt="${esc(pg.caption)}" />${pg.caption ? `<p class="image-caption">${esc(pg.caption)}</p>` : ''}</div>`;
+    return '';
+  }).join('');
+
+  return `<div class="expand-panel ${isOpen ? 'open' : ''}" id="ep-${p.id}">
+    ${pagesSections}
+    ${links ? `<div class="expand-section"><h4>✦ Explore Further</h4><div class="expand-links">${links}</div></div>` : ''}
+    ${connSection}${backSection}
+  </div>`;
+}
+
+// ── CARD RENDERERS ───────────────────────────────────────────────────────────
+
+function renderTruth(p) {
+  const tags = (p.tags || []).map(t => `<span class="ctag">${esc(t)}</span>`).join('');
+  const hasExpand = getCardPages(p).length > 0 || (p.links||[]).some(l=>l.url) ||
+    (p.connections||[]).length || (backlinkIndex[`truth:${p.id}`]||[]).length;
+  return `<div class="card" id="card-${p.id}">
+    ${cardBanner(p)}
+    <div class="card-body">
+      ${p.title ? `<div class="card-story-title">${esc(p.title)}</div>` : ''}
+      <div class="card-quote"><div class="card-verse">${esc(p.verse)}</div></div>
+      <div>
+        <span class="card-ref">${esc(p.reference)}</span>
+        <span class="card-translation">· ${esc(p.translation || 'NIV')}</span>
+      </div>
+      <div class="card-tags">${tags}</div>
+    </div>
+    ${expandPanel(p, [])}
+    ${cardFooter(p, hasExpand)}
+  </div>`;
+}
+
+function renderMyLife(p) {
+  const tags = (p.tags || []).map(t => `<span class="ctag">${esc(t)}</span>`).join('');
+  const hasExpand = getCardPages(p).length > 0 || (p.links||[]).some(l=>l.url) ||
+    (p.connections||[]).length || (backlinkIndex[`mylife:${p.id}`]||[]).length;
+  return `<div class="card" id="card-${p.id}">
+    ${cardBanner(p)}
+    <div class="card-body">
+      <div class="ml-title">${esc(p.title || 'Entry')}</div>
+      ${p.date ? `<div class="ml-date">${p.date}</div>` : ''}
+      <div class="ml-entry">${esc(p.entry || '')}</div>
+      <div class="card-tags">${tags}</div>
+    </div>
+    ${expandPanel(p, [])}
+    ${cardFooter(p, hasExpand)}
+  </div>`;
+}
+
+function renderGuidance(p) {
+  const tags = (p.tags || []).map(t => `<span class="ctag">${esc(t)}</span>`).join('');
+  const hasExpand = getCardPages(p).length > 0 || (p.links||[]).some(l=>l.url) ||
+    (p.connections||[]).length || (backlinkIndex[`guidance:${p.id}`]||[]).length;
+  return `<div class="card" id="card-${p.id}">
+    ${cardBanner(p)}
+    <div class="card-body">
+      ${p.source  ? `<div class="gd-source">${esc(p.source)}</div>` : ''}
+      <div class="card-quote"><div class="card-verse">${esc(p.quote || '')}</div></div>
+      ${p.context ? `<div class="gd-context">${esc(p.context)}</div>` : ''}
+      <div class="card-tags">${tags}</div>
+    </div>
+    ${expandPanel(p, [])}
+    ${cardFooter(p, hasExpand)}
+  </div>`;
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  let list = [...passages];
+  if (activeTag !== 'All') list = list.filter(p => (p.tags||[]).includes(activeTag));
+  if (q) list = list.filter(p => {
+    const main = p.verse || p.entry || p.quote || '';
+    return main.toLowerCase().includes(q) ||
+      (p.reference||'').toLowerCase().includes(q) ||
+      (p.book     ||'').toLowerCase().includes(q) ||
+      (p.title    ||'').toLowerCase().includes(q) ||
+      (p.source   ||'').toLowerCase().includes(q) ||
+      (p.meaning  ||'').toLowerCase().includes(q) ||
+      (p.tags     ||[]).some(t => t.toLowerCase().includes(q));
+  });
+
+  buildBacklinkIndex();
+  buildTagBar();
+  const grid  = document.getElementById('grid');
+  const empty = document.getElementById('empty-state');
+
+  if (!list.length) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  const renderer = activeTab === 'truth' ? renderTruth : activeTab === 'mylife' ? renderMyLife : renderGuidance;
+  grid.innerHTML = list.map(renderer).join('');
+}
+
+// ── EXPAND ───────────────────────────────────────────────────────────────────
+
+function toggleExpand(id) {
+  const panel = document.getElementById('ep-' + id);
+  const btn   = document.getElementById('exbtn-' + id);
+  if (!panel) return;
+  const open = panel.classList.toggle('open');
+  if (btn) { btn.textContent = open ? 'Close ▲' : 'Explore ▼'; btn.classList.toggle('active', open); }
+  open ? expanded.add(id) : expanded.delete(id);
+}
+
+// ── READ MODE ────────────────────────────────────────────────────────────────
+
+function openReadMode(id) {
+  // Search active tab first, then fall back across all tabs (handles edge cases)
+  var p = passages.find(function(x) { return x.id === id; });
+  if (!p) {
+    var tabs = ['truth', 'mylife', 'guidance'];
+    for (var ti = 0; ti < tabs.length; ti++) {
+      p = (dataCache[tabs[ti]] || []).find(function(x) { return x.id === id; });
+      if (p) break;
+    }
+  }
+  if (!p) return;
+
+  readCard = p;
+
+  // Always open the overlay first so the user sees something immediately
+  var overlay = document.getElementById('read-overlay');
+  var scroll  = document.getElementById('read-scroll');
+  scroll.innerHTML = '<div class="read-scroll-inner"><div class="read-hero"><div class="read-symbol">⏳</div></div></div>';
+  overlay.classList.add('open');
+  scroll.scrollTop = 0;
+
+  // Build content (wrapped so any error still leaves the overlay open)
+  try {
+    buildBacklinkIndex();
+    scroll.innerHTML = '<div class="read-scroll-inner">' + buildReadHtml(p) + '</div>';
+    scroll.scrollTop = 0;
+  } catch(err) {
+    console.error('Read mode error:', err);
+  }
+}
+
+function buildReadHtml(p) {
+  var sym   = p.symbol || TAB_CFG[activeTab].symbol || '📖';
+  var text  = p.verse || p.entry || p.quote || '';
+  var title = (p.title || p.source || p.reference || '').toUpperCase();
+  var ref   = p.reference
+    ? (esc(p.reference) + (p.translation ? ' · ' + esc(p.translation) : ''))
+    : (p.source ? esc(p.source) : '');
+
+  // ── Hero ──────────────────────────────────────────────────────────
+  var html = '<div class="read-hero">';
+  html += '<div class="read-symbol">' + esc(sym) + '</div>';
+  if (title) html += '<div class="read-title">' + esc(title) + '</div>';
+  html += '<div class="read-verse">“' + esc(text) + '”</div>';
+  if (ref) html += '<div class="read-ref">— ' + ref + '</div>';
+  html += '</div>';
+
+  // ── Gather extra content ───────────────────────────────────────────
+  var pages = getCardPages(p);
+  var links = (p.links || []).filter(function(l) { return l.url; });
+  var conns = [];
+  (p.connections || []).forEach(function(c) {
+    var arr = dataCache[c.tab] || [];
+    var e = arr.find(function(x) { return x.id === c.id; });
+    if (e) conns.push({ entry: e, tab: c.tab });
+  });
+  var backs = backlinkIndex[activeTab + ':' + p.id] || [];
+
+  var hasExtra = pages.length || links.length || conns.length || backs.length;
+  if (hasExtra) html += '<div class="read-divider"></div>';
+
+  // ── Text / photo pages ─────────────────────────────────────────────
+  for (var pi = 0; pi < pages.length; pi++) {
+    var pg = pages[pi];
+    if (pg.type === 'text' && pg.content) {
+      html += '<div class="read-text-block">' + markdownToHtml(pg.content) + '</div>';
+    } else if (pg.type === 'photo' && pg.url) {
+      html += buildReadPhotoHtml(pg);
+    }
+  }
+
+  // ── External links ─────────────────────────────────────────────────
+  if (links.length) {
+    html += '<div class="read-links-block">';
+    html += '<div class="read-section-label">✦ Explore Further</div>';
+    for (var li = 0; li < links.length; li++) {
+      var lnk = links[li];
+      html += '<a class="read-link" href="' + esc(lnk.url) + '" target="_blank" rel="noopener noreferrer">';
+      html += '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">';
+      html += '<path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>';
+      html += '<polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>';
+      html += '</svg>';
+      html += esc(lnk.label || lnk.url);
+      html += '</a>';
+    }
+    html += '</div>';
+  }
+
+  // ── Connections ────────────────────────────────────────────────────
+  if (conns.length || backs.length) {
+    html += '<div class="read-conn-block">';
+    html += '<div class="read-section-label">✦ Connections</div>';
+    html += '<div class="read-conn-chips">';
+    for (var ci = 0; ci < conns.length; ci++) {
+      var c = conns[ci];
+      html += '<button class="read-conn-chip" onclick="closeReadMode();navigateTo(' +
+        c.entry.id + ',\'' + c.tab + '\')">' +
+        TAB_CFG[c.tab].symbol + ' ' + esc(getEntryLabel(c.entry, c.tab)) +
+        '</button>';
+    }
+    for (var bi = 0; bi < backs.length; bi++) {
+      var b = backs[bi];
+      html += '<button class="read-conn-chip" onclick="closeReadMode();navigateTo(' +
+        b.entry.id + ',\'' + b.tab + '\')">' +
+        '↩ ' + TAB_CFG[b.tab].symbol + ' ' + esc(getEntryLabel(b.entry, b.tab)) +
+        '</button>';
+    }
+    html += '</div></div>';
+  }
+
+  return html;
+}
+
+function buildReadPhotoHtml(pg) {
+  var layout = pg.layout || 'overlay';
+  var cap    = pg.caption ? esc(pg.caption) : '';
+  var imgTag = '<img src="' + esc(pg.url) + '" alt="' + cap + '" />';
+
+  if (layout === 'overlay') {
+    var out = '<div class="read-photo-overlay-block">' + imgTag;
+    if (cap) out += '<div class="read-photo-caption-bar">' + cap + '</div>';
+    out += '</div>';
+    return out;
+  }
+
+  var txtHtml = '<div class="read-photo-split-text">' +
+    markdownToHtml(pg.description || '') +
+    (cap ? '<div class="read-photo-split-caption">' + cap + '</div>' : '') +
+    '</div>';
+
+  return '<div class="read-photo-split">' +
+    (layout === 'left' ? txtHtml + imgTag : imgTag + txtHtml) +
+    '</div>';
+}
+
+function closeReadMode() {
+  document.getElementById('read-overlay').classList.remove('open');
+  readCard = null;
+}
+
+function markdownToHtml(raw) {
+  if (!raw) return '';
+  const lines = raw.split('\n');
+  let out = '', inList = false;
+  for (const line of lines) {
+    if (line.startsWith('- ')) {
+      if (!inList) { out += '<ul>'; inList = true; }
+      out += `<li>${inlineFormat(line.slice(2))}</li>`;
+    } else {
+      if (inList) { out += '</ul>'; inList = false; }
+      if (line.trim()) out += `<p>${inlineFormat(line)}</p>`;
+    }
+  }
+  if (inList) out += '</ul>';
+  return out;
+}
+
+function inlineFormat(text) {
+  // Extract markdown links [label](url) before HTML encoding so URLs survive entity-escaping
+  const linkSlots = [];
+  text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
+    const i = linkSlots.length;
+    linkSlots.push({ label, url });
+    return `\x00L${i}\x00`;
+  });
+
+  text = text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/&lt;u&gt;(.+?)&lt;\/u&gt;/g, '<u>$1</u>');
+
+  // Restore links as real <a> elements
+  if (linkSlots.length) {
+    text = text.replace(/\x00L(\d+)\x00/g, (_, i) => {
+      const { label, url } = linkSlots[+i];
+      const safeUrl   = url.replace(/"/g, '%22');
+      const safeLabel = label.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="read-inline-link">${safeLabel}</a>`;
+    });
+  }
+
+  return text;
+}
+
+// ── MODAL ────────────────────────────────────────────────────────────────────
+
+function updateModalLabels() {
+  const cfg = TAB_CFG[activeTab];
+  document.getElementById('modal').dataset.tab           = activeTab;
+  document.getElementById('modal-icon').textContent      = cfg.modalIcon;
+  document.getElementById('section1-label').innerHTML    = cfg.section1;
+  document.getElementById('f-text-label').textContent     = cfg.textLabel;
+  document.getElementById('f-verse').placeholder          = cfg.textPlaceholder;
+  document.getElementById('modal-save-label').textContent = editId ? cfg.modalEdit.replace('Add','Edit').replace('Edit ','Edit ') : cfg.modalSave;
+  // toggle verse textarea serif style for truth/guidance, plain for mylife
+  document.getElementById('f-verse').classList.toggle('verse-area', activeTab !== 'mylife');
+}
+
+function buildTagChecks(sel) {
+  document.getElementById('tag-checks').innerHTML = PRESET_TAGS.map((t,i) =>
+    `<input type="checkbox" class="tag-check" id="tc${i}" value="${esc(t)}" ${(sel||[]).includes(t)?'checked':''}>
+     <label class="tag-check-label" for="tc${i}">${esc(t)}</label>`
+  ).join('');
+}
+function buildSymbolRow(sel) {
+  const def = TAB_CFG[activeTab].symbol;
+  document.getElementById('symbol-row').innerHTML = SYMBOLS.map((s,i) =>
+    `<input type="radio" name="sym" class="tag-check" id="sym${i}" value="${s}" ${s===(sel||def)?'checked':''}>
+     <label class="sym-label" for="sym${i}">${s}</label>`
+  ).join('');
+}
+
+function addLinkRow(label='', url='') {
+  const rows = document.getElementById('link-rows');
+  const div  = document.createElement('div');
+  div.className = 'link-row';
+  div.innerHTML =
+    `<input type="text" placeholder="Label" value="${esc(label)}" />
+     <input type="text" placeholder="https://…" value="${esc(url)}" />
+     <button class="rm-link" type="button" onclick="this.parentElement.remove()">✕</button>`;
+  rows.appendChild(div);
+}
+function getLinkRows() {
+  return [...document.querySelectorAll('#link-rows .link-row')].map(row => {
+    const inp = row.querySelectorAll('input');
+    return { label: inp[0].value.trim(), url: inp[1].value.trim() };
+  }).filter(l => l.url);
+}
+
+// ── OPT FIELDS ────────────────────────────────────────────────────────────────
+
+function showOptField(key) {
+  const el = document.querySelector(`.opt-field[data-opt-key="${key}"]`);
+  if (el) el.classList.add('visible');
+  const chip = document.getElementById(`chip-${key}`);
+  if (chip) chip.classList.add('used');
+}
+
+function hideOptField(key) {
+  const el = document.querySelector(`.opt-field[data-opt-key="${key}"]`);
+  if (el) el.classList.remove('visible');
+  const chip = document.getElementById(`chip-${key}`);
+  if (chip) chip.classList.remove('used');
+  if (key === 'story-title') document.getElementById('f-title').value = '';
+  if (key === 'translation') document.getElementById('f-translation').value = 'NIV';
+  if (key === 'context')     document.getElementById('f-context').value = '';
+  if (key === 'links')       document.getElementById('link-rows').innerHTML = '';
+}
+
+// ── PAGE BLOCKS ───────────────────────────────────────────────────────────────
+
+function clearPages() {
+  document.getElementById('pages-container').innerHTML = '';
+  document.getElementById('pages-section').style.display = 'none';
+}
+
+function updatePagesSectionVisibility() {
+  const empty = document.getElementById('pages-container').children.length === 0;
+  document.getElementById('pages-section').style.display = empty ? 'none' : '';
+}
+
+function addPageBlock(type, data = {}) {
+  const container = document.getElementById('pages-container');
+  const div = document.createElement('div');
+  div.className = 'page-block';
+  div.dataset.type = type;
+
+  if (type === 'text') {
+    div.innerHTML = `
+      <div class="page-block-header">
+        <span class="page-block-label">Description</span>
+        <button class="page-block-rm" type="button" onclick="removePageBlock(this)">×</button>
+      </div>
+      <div class="page-toolbar">
+        <button class="page-toolbar-btn" type="button" onclick="applyFormat(this,'bold')" title="Bold"><strong>B</strong></button>
+        <button class="page-toolbar-btn" type="button" onclick="applyFormat(this,'underline')" title="Underline"><u>U</u></button>
+        <button class="page-toolbar-btn" type="button" onclick="applyFormat(this,'bullet')" title="Bullet list">•</button>
+      </div>
+      <textarea class="page-textarea" placeholder="Write your description… (**bold**, <u>underline</u>, - bullet)">${esc(data.content || '')}</textarea>`;
+  } else {
+    const layout = data.layout || 'overlay';
+    div.innerHTML = `
+      <div class="page-block-header">
+        <span class="page-block-label">Photo</span>
+        <button class="page-block-rm" type="button" onclick="removePageBlock(this)">×</button>
+      </div>
+      <div class="pb-row"><label class="pb-label">Photo</label>
+        <div class="photo-input-row">
+          <input type="text" class="photo-url" placeholder="Paste a URL, or pick a local file →"
+            value="${esc(data.url && !data.url.startsWith('data:') ? data.url : '')}"
+            oninput="this.nextElementSibling.value=''" />
+          <input type="hidden" class="photo-local" value="${esc(data.url && data.url.startsWith('data:') ? data.url : '')}" />
+          <label class="photo-file-btn" title="Choose local file">📁
+            <input type="file" class="photo-file-input" accept="image/*" style="display:none" onchange="handlePhotoFile(this)" />
+          </label>
+        </div>
+        <div class="photo-local-status" style="${data.url && data.url.startsWith('data:') ? '' : 'display:none'}; margin-top:5px; font-size:11px; color:var(--gold)">✓ Local file loaded</div>
+      </div>
+      <div class="pb-row"><label class="pb-label">Caption</label>
+        <input type="text" class="photo-caption" placeholder="Brief caption…" value="${esc(data.caption || '')}" /></div>
+      <div class="page-photo-layout">
+        <span>Layout:</span>
+        <button class="page-layout-btn ${layout==='overlay'?'active':''}" type="button" data-layout="overlay" onclick="setPhotoLayout(this)">▣ Overlay</button>
+        <button class="page-layout-btn ${layout==='left'?'active':''}" type="button" data-layout="left" onclick="setPhotoLayout(this)">◧ Text Left</button>
+        <button class="page-layout-btn ${layout==='right'?'active':''}" type="button" data-layout="right" onclick="setPhotoLayout(this)">◨ Text Right</button>
+      </div>
+      <div class="page-desc-row" style="${layout==='overlay'?'display:none':''}">
+        <div class="page-toolbar">
+          <button class="page-toolbar-btn" type="button" onclick="applyFormat(this,'bold')" title="Bold"><strong>B</strong></button>
+          <button class="page-toolbar-btn" type="button" onclick="applyFormat(this,'underline')" title="Underline"><u>U</u></button>
+          <button class="page-toolbar-btn" type="button" onclick="applyFormat(this,'bullet')" title="Bullet list">•</button>
+        </div>
+        <textarea class="page-textarea photo-desc" placeholder="Description alongside the photo…">${esc(data.description || '')}</textarea>
+      </div>`;
+  }
+
+  container.appendChild(div);
+  updatePagesSectionVisibility();
+}
+
+function removePageBlock(btn) {
+  btn.closest('.page-block').remove();
+  updatePagesSectionVisibility();
+}
+
+function collectPages() {
+  return [...document.querySelectorAll('#pages-container .page-block')].map(b => {
+    if (b.dataset.type === 'text') {
+      return { type: 'text', content: b.querySelector('.page-textarea').value.trim() };
+    }
+    const activeLayout = b.querySelector('.page-layout-btn.active');
+    const layout = activeLayout ? activeLayout.dataset.layout : 'overlay';
+    const descEl = b.querySelector('.photo-desc');
+    const localEl = b.querySelector('.photo-local');
+    const urlVal  = (localEl && localEl.value) ? localEl.value : b.querySelector('.photo-url').value.trim();
+    return {
+      type: 'photo',
+      url:         urlVal,
+      caption:     b.querySelector('.photo-caption').value.trim(),
+      description: descEl ? descEl.value.trim() : '',
+      layout,
+    };
+  }).filter(pg => pg.type === 'text' ? pg.content : pg.url);
+}
+
+function applyFormat(btn, action) {
+  const ta = btn.closest('.page-toolbar').nextElementSibling;
+  if (!ta || ta.tagName !== 'TEXTAREA') return;
+  const start = ta.selectionStart, end = ta.selectionEnd;
+  const sel   = ta.value.slice(start, end);
+  if (action === 'bold') {
+    const rep = `**${sel || 'bold text'}**`;
+    ta.value = ta.value.slice(0, start) + rep + ta.value.slice(end);
+    ta.selectionStart = start + 2; ta.selectionEnd = start + rep.length - 2;
+  } else if (action === 'underline') {
+    const rep = `<u>${sel || 'underline'}</u>`;
+    ta.value = ta.value.slice(0, start) + rep + ta.value.slice(end);
+  } else if (action === 'bullet') {
+    const lineStart = ta.value.lastIndexOf('\n', start - 1) + 1;
+    ta.value = ta.value.slice(0, lineStart) + '- ' + ta.value.slice(lineStart);
+    ta.selectionStart = start + 2; ta.selectionEnd = end + 2;
+  }
+  ta.focus();
+}
+
+function handlePhotoFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const block = input.closest('.page-block');
+    block.querySelector('.photo-url').value   = '';
+    block.querySelector('.photo-local').value = e.target.result;
+    const status = block.querySelector('.photo-local-status');
+    if (status) status.style.display = '';
+  };
+  reader.readAsDataURL(file);
+}
+
+function setPhotoLayout(btn) {
+  const block = btn.closest('.page-block');
+  block.querySelectorAll('.page-layout-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const descRow = block.querySelector('.page-desc-row');
+  if (descRow) descRow.style.display = btn.dataset.layout === 'overlay' ? 'none' : '';
+}
+
+function clearModal() {
+  ['f-title','f-ml-title','f-ref','f-source','f-context','f-verse']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.getElementById('f-translation').value = 'NIV';
+  document.getElementById('link-rows').innerHTML  = '';
+  initConnPicker([]);
+  clearPages();
+  document.querySelectorAll('.opt-field.visible').forEach(el => el.classList.remove('visible'));
+  document.querySelectorAll('.add-field-chip.used').forEach(c => c.classList.remove('used'));
+}
+
+function openModal() {
+  editId = null;
+  clearModal();
+  const cfg = TAB_CFG[activeTab];
+  document.getElementById('modal-title').textContent = cfg.modalAdd;
+  updateModalLabels();
+  buildTagChecks([]);
+  buildSymbolRow(cfg.symbol);
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(() => {
+    const first = activeTab === 'truth' ? 'f-ref' : activeTab === 'mylife' ? 'f-ml-title' : 'f-source';
+    document.getElementById(first).focus();
+  }, 60);
+}
+
+function editEntry(id) {
+  const p = passages.find(x => x.id === id);
+  if (!p) return;
+  editId = id;
+  clearModal();
+  const cfg = TAB_CFG[activeTab];
+  document.getElementById('modal-title').textContent = cfg.modalEdit;
+
+  document.getElementById('f-verse').value = p.verse || p.entry || p.quote || '';
+
+  if (activeTab === 'truth') {
+    document.getElementById('f-ref').value         = p.reference   || '';
+    document.getElementById('f-translation').value = p.translation || 'NIV';
+    if (p.title)                           { showOptField('story-title'); document.getElementById('f-title').value = p.title; }
+    if (p.translation && p.translation !== 'NIV') showOptField('translation');
+  } else if (activeTab === 'mylife') {
+    document.getElementById('f-ml-title').value = p.title || '';
+  } else {
+    document.getElementById('f-source').value = p.source || '';
+    if (p.context) { showOptField('context'); document.getElementById('f-context').value = p.context; }
+  }
+
+  if ((p.links||[]).some(l => l.url)) {
+    showOptField('links');
+    (p.links||[]).forEach(l => addLinkRow(l.label, l.url));
+  }
+
+  buildTagChecks(p.tags || []);
+  buildSymbolRow(p.symbol || cfg.symbol);
+  initConnPicker(p.connections || []);
+  updateModalLabels();
+
+  // Load pages (new format) or migrate from legacy fields
+  if (p.pages && p.pages.length) {
+    p.pages.forEach(pg => addPageBlock(pg.type, pg));
+  } else {
+    if (p.meaning)    addPageBlock('text',  { content: p.meaning });
+    if (p.reflection) addPageBlock('text',  { content: p.reflection });
+    if (p.imageUrl)   addPageBlock('photo', { url: p.imageUrl, caption: p.imageCaption || '', description: '', layout: 'overlay' });
+  }
+
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeModal()       { document.getElementById('overlay').classList.remove('open'); }
+function closeModalOnBg(e) { if (e.target === document.getElementById('overlay')) closeModal(); }
+
+async function saveEntry() {
+  const mainText = document.getElementById('f-verse').value.trim();
+  if (!mainText) {
+    const lbl = TAB_CFG[activeTab].textLabel;
+    alert(`Please enter the ${lbl.toLowerCase()}.`);
+    return;
+  }
+  if (activeTab === 'truth' && !document.getElementById('f-ref').value.trim()) {
+    alert('Please enter a reference (e.g. John 3:16).'); return;
+  }
+
+  const tags   = [...document.querySelectorAll('#tag-checks input:checked')].map(c => c.value);
+  const symbol = document.querySelector('input[name="sym"]:checked')?.value || TAB_CFG[activeTab].symbol;
+  const today  = new Date().toISOString().slice(0,10);
+  const linksVisible = document.querySelector('.opt-field[data-opt-key="links"].visible');
+
+  let data = {
+    symbol, tags,
+    pages:       collectPages(),
+    links:       linksVisible ? getLinkRows() : [],
+    connections: modalConns,
+  };
+
+  if (activeTab === 'truth') {
+    const titleVisible = document.querySelector('.opt-field[data-opt-key="story-title"].visible');
+    const translVisible = document.querySelector('.opt-field[data-opt-key="translation"].visible');
+    data = { ...data,
+      title:       titleVisible ? document.getElementById('f-title').value.trim() : '',
+      reference:   document.getElementById('f-ref').value.trim(),
+      translation: translVisible ? document.getElementById('f-translation').value : 'NIV',
+      verse:       mainText,
+    };
+  } else if (activeTab === 'mylife') {
+    data = { ...data,
+      title: document.getElementById('f-ml-title').value.trim(),
+      entry: mainText,
+    };
+  } else {
+    const ctxVisible = document.querySelector('.opt-field[data-opt-key="context"].visible');
+    data = { ...data,
+      source:  document.getElementById('f-source').value.trim(),
+      context: ctxVisible ? document.getElementById('f-context').value.trim() : '',
+      quote:   mainText,
+    };
+  }
+
+  let card;
+  if (editId) {
+    const idx = passages.findIndex(p => p.id === editId);
+    if (idx > -1) { passages[idx] = { ...passages[idx], ...data }; card = passages[idx]; }
+  } else {
+    card = { id: Date.now(), date: today, ...data };
+    passages.push(card);
+  }
+  dataCache[activeTab] = passages;
+
+  try { await persistCard(activeTab, card); hideApiError(); }
+  catch(err) { showApiError('Could not save to Obsidian. Check your connection'); }
+
+  closeModal();
+  render();
+  loadHero();
+}
+
+async function delEntry(id) {
+  if (!confirm('Remove this entry?')) return;
+  const card = passages.find(p => p.id === id);
+  passages = passages.filter(p => p.id !== id);
+  expanded.delete(id);
+  if (featuredId === id) { featuredId = null; localStorage.removeItem(TAB_CFG[activeTab].featKey); }
+  dataCache[activeTab] = passages;
+
+  try { await deleteCard(activeTab, card); hideApiError(); }
+  catch(err) { showApiError('Could not delete from Obsidian. Check your connection'); }
+
+  render();
+  loadHero();
+}
+
+// ── HELPERS: CROSS-TAB ───────────────────────────────────────────────────────
+
+function getEntryLabel(p, tab) {
+  if (tab === 'truth')    return p.title || p.reference || 'Passage';
+  if (tab === 'mylife')   return p.title || 'Entry';
+  if (tab === 'guidance') return p.source || 'Guidance';
+  return 'Entry';
+}
+
+function getAllEntries() {
+  const all = {};
+  ['truth','mylife','guidance'].forEach(t =>
+    loadData(t).forEach(p => { all[`${t}:${p.id}`] = { ...p, _tab: t }; })
+  );
+  return all;
+}
+
+let backlinkIndex = {};
+
+function buildBacklinkIndex() {
+  backlinkIndex = {};
+  ['truth','mylife','guidance'].forEach(t => {
+    loadData(t).forEach(p => {
+      (p.connections || []).forEach(c => {
+        const key = `${c.tab}:${c.id}`;
+        if (!backlinkIndex[key]) backlinkIndex[key] = [];
+        backlinkIndex[key].push({ entry: p, tab: t });
+      });
+    });
+  });
+}
+
+function navigateTo(id, tab) {
+  const doScroll = () => {
+    const el = document.getElementById('card-' + id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('highlighted');
+    void el.offsetWidth;
+    el.classList.add('highlighted');
+    setTimeout(() => el.classList.remove('highlighted'), 2000);
+  };
+  if (tab !== activeTab) { switchTab(tab).then(() => doScroll()); }
+  else doScroll();
+}
+
+// ── CONNECTIONS IN EXPAND PANEL (patch into expandPanel helper) ───────────────
+
+const _expandPanel = expandPanel;
+// We redefine expandPanel below to include connection sections.
+
+// ── CONNECTION PICKER ─────────────────────────────────────────────────────────
+
+let modalConns = [];
+
+function initConnPicker(existing) {
+  modalConns = [...(existing || [])];
+  renderConnChips();
+  document.getElementById('f-conn-search').value = '';
+  document.getElementById('conn-dropdown').innerHTML = '';
+}
+
+function searchConns(q) {
+  const dd = document.getElementById('conn-dropdown');
+  if (!q.trim()) { dd.innerHTML = ''; return; }
+  const query = q.toLowerCase();
+  const results = [];
+  ['truth','mylife','guidance'].forEach(t => {
+    loadData(t).forEach(p => {
+      if (editId && p.id === editId && t === activeTab) return;
+      if (modalConns.some(c => c.id === p.id && c.tab === t)) return;
+      const label = getEntryLabel(p, t);
+      const text  = p.verse || p.entry || p.quote || '';
+      if (label.toLowerCase().includes(query) || text.toLowerCase().includes(query) ||
+          (p.reference||'').toLowerCase().includes(query)) {
+        results.push({ p, t, label });
+      }
+    });
+  });
+  if (!results.length) {
+    dd.innerHTML = '<div class="conn-result-empty">No matches</div>'; return;
+  }
+  dd.innerHTML = results.slice(0, 8).map(({ p, t, label }) =>
+    `<div class="conn-result" onmousedown="addConn(${p.id},'${t}')">
+       <span class="conn-tab-icon">${TAB_CFG[t].symbol}</span>
+       <div>
+         <div class="conn-result-label">${esc(label)}</div>
+         <div class="conn-result-sub">${esc(TAB_CFG[t].title)}</div>
+       </div>
+     </div>`
+  ).join('');
+}
+
+function addConn(id, tab) {
+  if (modalConns.some(c => c.id === id && c.tab === tab)) return;
+  modalConns.push({ id, tab });
+  renderConnChips();
+  document.getElementById('f-conn-search').value = '';
+  document.getElementById('conn-dropdown').innerHTML = '';
+}
+
+function removeConn(id, tab) {
+  modalConns = modalConns.filter(c => !(c.id === id && c.tab === tab));
+  renderConnChips();
+}
+
+function renderConnChips() {
+  const chips = document.getElementById('conn-chips');
+  if (!modalConns.length) { chips.innerHTML = ''; return; }
+  chips.innerHTML = modalConns.map(c => {
+    const d = loadData(c.tab);
+    const e = d.find(x => x.id === c.id);
+    const label = e ? getEntryLabel(e, c.tab) : `#${c.id}`;
+    return `<span class="conn-chip">${TAB_CFG[c.tab].symbol} ${esc(label)}
+      <button class="conn-chip-rm" onmousedown="removeConn(${c.id},'${c.tab}')">×</button>
+    </span>`;
+  }).join('');
+}
+
+// ── SETTINGS ─────────────────────────────────────────────────────────────────
+
+function openSettings() {
+  document.getElementById('s-api-key').value           = getApiKey();
+  document.getElementById('s-vault-folder').value      = getVaultFolder();
+  document.getElementById('s-test-result').textContent = '';
+  document.getElementById('settings-overlay').classList.add('open');
+}
+function closeSettings()      { document.getElementById('settings-overlay').classList.remove('open'); }
+function closeSettingsOnBg(e) { if (e.target === document.getElementById('settings-overlay')) closeSettings(); }
+
+function cleanKey(raw) { return raw.trim().replace(/^Bearer\s+/i, ''); }
+
+async function testConnection() {
+  const key = cleanKey(document.getElementById('s-api-key').value);
+  const res = document.getElementById('s-test-result');
+  if (!key) { res.textContent = '✗ Enter an API key first'; res.style.color = '#c47a6b'; return; }
+  res.textContent = 'Testing…'; res.style.color = 'inherit';
+  try {
+    const r = await fetch('https://127.0.0.1:27124/vault/', { headers: { Authorization: `Bearer ${key}` } });
+    if (r.ok) { res.textContent = '✓ Connected'; res.style.color = 'var(--gold)'; }
+    else       { res.textContent = `✗ Error ${r.status}`; res.style.color = '#c47a6b'; }
+  } catch(e) {
+    res.style.color = '#c47a6b';
+    res.innerHTML = `✗ Not reachable (${e.message}) — Is Obsidian open? If so, <a href="https://127.0.0.1:27124" target="_blank" style="color:inherit">click here</a> to trust the cert, then retry.`;
+  }
+}
+
+function saveSettings() {
+  const key    = cleanKey(document.getElementById('s-api-key').value);
+  const folder = document.getElementById('s-vault-folder').value.trim() || 'BibleStudy';
+  localStorage.setItem('obs_api_key', key);
+  localStorage.setItem('obs_vault_folder', folder);
+  closeSettings();
+  boot();
+}
+
+// ── SEARCH & KEYS ────────────────────────────────────────────────────────────
+
+document.getElementById('search').addEventListener('input', render);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeReadMode(); closeSettings(); }
+  if (e.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    document.getElementById('search').focus();
+  }
+});
+
+// close connection dropdown when clicking outside
+document.addEventListener('mousedown', e => {
+  const wrap = document.querySelector('.conn-search-wrap');
+  if (wrap && !wrap.contains(e.target))
+    document.getElementById('conn-dropdown').innerHTML = '';
+});
+
+// ── BOOT ─────────────────────────────────────────────────────────────────────
+
+async function boot() {
+  if (!getApiKey()) {
+    showApiError('Configure your Obsidian connection to get started');
+    render(); loadHero(); return;
+  }
+  try {
+    await fetchAllTabs();
+    hideApiError();
+    // Seed vault on first run if truth folder is empty
+    if (dataCache.truth.length === 0) {
+      await Promise.all(SEED_TRUTH.map(c => persistCard('truth', c)));
+      await fetchTab('truth');
+    }
+  } catch(err) {
+    showApiError('Obsidian is not reachable. Open Obsidian with the Local REST API plugin enabled');
+  }
+  passages   = dataCache[activeTab];
+  featuredId = loadFeatured(activeTab);
+  render();
+  loadHero();
+}
+
+boot();
+</script>
+</body>
+</html>

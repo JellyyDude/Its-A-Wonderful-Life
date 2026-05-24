@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Repo</title>
+  <style>
+    :root {
+      --bg:          #0d0f14;
+      --surface:     #13161d;
+      --surface2:    #1a1e28;
+      --border:      #252a38;
+      --accent:      #6c63ff;
+      --accent2:     #00d4aa;
+      --text:        #e4e6f0;
+      --text-muted:  #6b7280;
+      --text-dim:    #9ca3af;
+      --red:         #ff5f72;
+      --yellow:      #ffbf47;
+      --green:       #00d4aa;
+      --radius:      14px;
+      --card-w:      280px;
+      --drawer-h:    300px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13,15,20,.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px; height: 62px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12.5px; color: var(--text-muted);
+      text-decoration: none; padding: 4px 0;
+      transition: color .15s; flex-shrink: 0;
+    }
+    .back-btn:hover { color: var(--accent); }
+    .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; flex-shrink: 0; }
+    .logo-icon {
+      width: 30px; height: 30px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px; display: grid; place-items: center; font-size: 15px;
+    }
+    .logo-text {
+      font-size: 16px; font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; letter-spacing: -.3px;
+    }
+    .search-wrap { flex: 1; max-width: 320px; position: relative; }
+    .search-wrap svg {
+      position: absolute; left: 11px; top: 50%;
+      transform: translateY(-50%); color: var(--text-muted); pointer-events: none;
+    }
+    #search {
+      width: 100%; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 9px;
+      color: var(--text); font-size: 13px;
+      padding: 7px 11px 7px 34px; outline: none; transition: border-color .15s;
+    }
+    #search::placeholder { color: var(--text-muted); }
+    #search:focus { border-color: var(--accent); }
+    .header-chips { display: flex; gap: 5px; flex-shrink: 0; }
+    .filter-chip {
+      font-size: 11.5px; padding: 5px 11px; border-radius: 20px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); cursor: pointer;
+      transition: all .15s; font-weight: 500; white-space: nowrap;
+    }
+    .filter-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-chip.active { background: rgba(108,99,255,.15); border-color: var(--accent); color: var(--accent); }
+    .header-actions { margin-left: auto; display: flex; gap: 7px; flex-shrink: 0; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 13px; border-radius: 8px; font-size: 12.5px;
+      font-weight: 500; cursor: pointer; border: none;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #8b7cf6); color: #fff; }
+    .btn-primary:hover { opacity: .88; }
+    .btn-ghost { background: var(--surface2); border: 1px solid var(--border); color: var(--text-dim); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+    .btn-refresh svg { flex-shrink: 0; }
+    .btn-refresh.loading { opacity: .6; pointer-events: none; }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 1280px; margin: 0 auto;
+      padding: 36px 28px 80px; transition: padding-bottom .28s;
+    }
+    main.has-drawer { padding-bottom: calc(var(--drawer-h) + 40px); }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(120deg, #1a1436 0%, #0f1e2b 100%);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 28px 32px; margin-bottom: 32px;
+      display: flex; align-items: center; gap: 20px;
+      overflow: hidden; position: relative;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -40px; right: -40px;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(108,99,255,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-content h1 {
+      font-size: 24px; font-weight: 800;
+      background: linear-gradient(90deg, #fff 0%, var(--accent2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; letter-spacing: -.4px; margin-bottom: 6px;
+    }
+    .hero-content p { color: var(--text-muted); font-size: 13px; line-height: 1.6; max-width: 380px; }
+    .hero-stats { margin-left: auto; display: flex; gap: 24px; flex-shrink: 0; }
+    .stat { text-align: center; }
+    .stat-num { font-size: 24px; font-weight: 800; color: var(--accent2); line-height: 1; }
+    .stat-label { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin-top: 4px; }
+
+    /* ── BROWSERS ── */
+    .browser-section { margin-bottom: 10px; }
+    .browser-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--text-muted); margin-bottom: 7px; }
+    .pill-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .sector-pill, .theme-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 13px; border-radius: 20px;
+      background: var(--surface); border: 1px solid var(--border);
+      cursor: pointer; white-space: nowrap;
+      font-size: 12px; font-weight: 500; color: var(--text-dim);
+      transition: border-color .15s, background .15s, color .15s; flex-shrink: 0;
+    }
+    .sector-pill:hover { border-color: var(--accent); color: var(--text); }
+    .theme-pill:hover  { border-color: var(--accent2); color: var(--text); }
+    .sector-pill.active {
+      background: color-mix(in srgb, var(--pill-color, var(--accent)) 15%, transparent);
+      border-color: var(--pill-color, var(--accent));
+      color: var(--pill-color, var(--accent));
+    }
+    .theme-pill.active { background: rgba(0,212,170,.13); border-color: var(--accent2); color: var(--accent2); }
+    .pill-count {
+      font-size: 10px; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1px 6px; color: var(--text-muted); font-weight: 600;
+    }
+    .sector-pill.active .pill-count {
+      background: color-mix(in srgb, var(--pill-color, var(--accent)) 20%, transparent);
+      border-color: var(--pill-color, var(--accent)); color: var(--pill-color, var(--accent));
+    }
+    .theme-pill.active .pill-count { background: rgba(0,212,170,.15); border-color: var(--accent2); color: var(--accent2); }
+
+    /* ── CONTROLS ── */
+    .controls-bar { display: flex; align-items: center; gap: 10px; margin: 22px 0 18px; }
+    .sort-label { font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
+    .controls-bar select {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 12.5px;
+      padding: 5px 9px; outline: none; cursor: pointer; transition: border-color .15s;
+    }
+    .controls-bar select option { background: #1a1e28; }
+    .controls-bar select:focus { border-color: var(--accent); }
+    .results-count { margin-left: auto; font-size: 11.5px; color: var(--text-muted); }
+
+    /* ── GRID ── */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-w), 1fr)); gap: 14px; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+      position: relative; overflow: hidden;
+    }
+    .card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 60%, rgba(108,99,255,.04));
+      pointer-events: none;
+    }
+    .card:hover { border-color: rgba(108,99,255,.5); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,.32); }
+    .card.compare-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 6px 24px rgba(108,99,255,.18); }
+    .card-top { display: flex; align-items: flex-start; gap: 10px; }
+    .card-icon { width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; font-size: 21px; flex-shrink: 0; }
+    .card-meta { flex: 1; min-width: 0; }
+    .stock-ticker-row { display: flex; align-items: center; gap: 6px; }
+    .stock-ticker { font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: -.2px; }
+    .type-badge { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: 2px 6px; border-radius: 5px; }
+    .type-stock { background: rgba(108,99,255,.18); color: var(--accent); border: 1px solid rgba(108,99,255,.3); }
+    .type-etf   { background: rgba(0,212,170,.13);  color: var(--accent2); border: 1px solid rgba(0,212,170,.3); }
+    .stock-name { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .stock-sector { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 11px; }
+    .btn-watchlist {
+      background: none; border: none; font-size: 17px; cursor: pointer;
+      color: var(--text-muted); padding: 1px 2px;
+      transition: color .15s, transform .15s; flex-shrink: 0; line-height: 1;
+    }
+    .btn-watchlist:hover { color: var(--yellow); transform: scale(1.15); }
+    .btn-watchlist.active { color: var(--yellow); }
+    .card-theme {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+      background: rgba(0,212,170,.08); border: 1px solid rgba(0,212,170,.2);
+      color: var(--accent2); width: fit-content;
+    }
+    .conviction-row { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; }
+    .conviction-high   { color: #00d4aa; }
+    .conviction-medium { color: #ffbf47; }
+    .conviction-low    { color: #6b7280; }
+    .price-row { display: flex; align-items: center; gap: 7px; }
+    .price-value { font-size: 14px; font-weight: 700; color: var(--text); }
+    .price-change { font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 5px; }
+    .price-up   { background: rgba(0,212,170,.12);  color: var(--green); }
+    .price-down { background: rgba(255,95,114,.12); color: var(--red); }
+    .price-as-of { font-size: 10px; color: var(--text-muted); margin-left: auto; }
+    .stock-thesis {
+      font-size: 12px; color: var(--text-dim); line-height: 1.55; font-style: italic;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .note-snippet {
+      font-size: 11px; color: var(--text-muted);
+      background: var(--surface2); border-left: 2px solid var(--border);
+      border-radius: 0 5px 5px 0; padding: 4px 8px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .stock-metrics { display: flex; background: var(--surface2); border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+    .metric { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 5px 3px; gap: 2px; border-right: 1px solid var(--border); }
+    .metric:last-child { border-right: none; }
+    .metric-label { font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--text-muted); }
+    .metric-val   { font-size: 11px; font-weight: 600; color: var(--text); }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tag { font-size: 10px; padding: 2px 6px; border-radius: 5px; background: var(--surface2); border: 1px solid var(--border); color: var(--text-dim); font-weight: 500; }
+    .card-footer { margin-top: auto; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .btn-card {
+      font-size: 11px; padding: 4px 8px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--text-dim); cursor: pointer; transition: all .15s; text-decoration: none;
+    }
+    .btn-card:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-card.compare-active { background: rgba(108,99,255,.18); border-color: var(--accent); color: var(--accent); }
+    .card-date { font-size: 10px; color: var(--text-muted); margin-left: auto; }
+    .btn-del { color: var(--text-muted); border-color: transparent; background: transparent; }
+    .btn-del:hover { color: var(--red) !important; border-color: transparent !important; }
+    .card-add { border-style: dashed; justify-content: center; align-items: center; min-height: 180px; opacity: .4; cursor: pointer; }
+    .card-add:hover { opacity: 1; border-color: var(--accent); }
+    .card-add-inner { display: flex; flex-direction: column; align-items: center; gap: 7px; color: var(--text-muted); font-size: 12.5px; }
+    .card-add-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--surface2); display: grid; place-items: center; font-size: 19px; }
+
+    /* ── EMPTY ── */
+    .empty { text-align: center; padding: 56px 0; display: none; flex-direction: column; align-items: center; gap: 9px; }
+    .empty.visible { display: flex; }
+    .empty-icon { font-size: 44px; }
+    .empty-msg { font-size: 13.5px; color: var(--text-muted); }
+
+    /* ── COMPARISON DRAWER ── */
+    .compare-drawer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: var(--drawer-h); background: var(--surface);
+      border-top: 2px solid var(--accent);
+      box-shadow: 0 -8px 40px rgba(0,0,0,.5);
+      transform: translateY(100%);
+      transition: transform .28s cubic-bezier(.32,.72,0,1);
+      z-index: 150; display: flex; flex-direction: column;
+    }
+    .compare-drawer.open { transform: translateY(0); }
+    .drawer-header { display: flex; align-items: center; padding: 11px 22px; border-bottom: 1px solid var(--border); gap: 10px; flex-shrink: 0; }
+    .drawer-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .drawer-body { display: flex; gap: 0; overflow-x: auto; overflow-y: auto; flex: 1; padding: 14px 22px; }
+    .compare-col { min-width: 170px; max-width: 240px; flex: 1; border-right: 1px solid var(--border); padding-right: 18px; margin-right: 18px; display: flex; flex-direction: column; gap: 5px; }
+    .compare-col:last-child { border-right: none; padding-right: 0; margin-right: 0; }
+    .compare-col-header { margin-bottom: 4px; }
+    .compare-ticker { font-size: 16px; font-weight: 800; color: var(--text); }
+    .compare-name { font-size: 10.5px; color: var(--text-muted); }
+    .compare-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; padding: 3px 0; border-bottom: 1px solid var(--border); }
+    .compare-row:last-child { border-bottom: none; }
+    .compare-row-label { color: var(--text-muted); font-weight: 700; text-transform: uppercase; font-size: 9px; letter-spacing: .4px; flex-shrink: 0; }
+    .compare-row-val { color: var(--text); text-align: right; word-break: break-word; }
+
+    /* ── MODAL ── */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.65); backdrop-filter: blur(4px);
+      z-index: 200; align-items: center; justify-content: center; padding: 16px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; width: 100%; max-width: 540px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.5);
+      max-height: calc(100vh - 32px); overflow-y: auto;
+    }
+    .modal h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 10.5px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: .4px; }
+    .form-group input, .form-group textarea, .form-group select {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 7px; color: var(--text); font-size: 13px;
+      padding: 7px 10px; outline: none; font-family: inherit; transition: border-color .15s;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent); }
+    .form-group textarea { resize: vertical; min-height: 68px; }
+    .form-group select option { background: #1a1e28; }
+    .emoji-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .emoji-btn { width: 33px; height: 33px; border-radius: 7px; background: var(--surface2); border: 1px solid var(--border); font-size: 16px; cursor: pointer; display: grid; place-items: center; transition: border-color .15s; }
+    .emoji-btn:hover, .emoji-btn.selected { border-color: var(--accent); background: rgba(108,99,255,.15); }
+    .checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-dim); cursor: pointer; font-weight: 400; text-transform: none; letter-spacing: 0; padding-top: 2px; }
+    .checkbox-label input[type="checkbox"] { width: 13px; height: 13px; accent-color: var(--accent); cursor: pointer; }
+    .req { color: var(--red); }
+    .modal-footer { display: flex; gap: 9px; margin-top: 18px; justify-content: flex-end; }
+
+    /* ── NOTES MODAL ── */
+    .notes-list { display: flex; flex-direction: column; gap: 9px; max-height: 260px; overflow-y: auto; margin-bottom: 12px; }
+    .note-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .note-item-header { display: flex; justify-content: space-between; align-items: center; }
+    .note-date { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px; }
+    .note-text { font-size: 12.5px; color: var(--text-dim); line-height: 1.55; white-space: pre-wrap; }
+    .btn-note-del { font-size: 12px; padding: 2px 5px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; transition: color .15s; }
+    .btn-note-del:hover { color: var(--red); }
+    .notes-empty { text-align: center; padding: 18px 0; color: var(--text-muted); font-size: 12.5px; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 9px 18px;
+      font-size: 13px; opacity: 0;
+      transition: opacity .22s, transform .22s;
+      pointer-events: none; z-index: 999; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 860px) { .header-chips { display: none; } }
+    @media (max-width: 600px) {
+      main { padding: 20px 14px 80px; }
+      header { padding: 0 14px; }
+      .hero { flex-direction: column; padding: 20px; }
+      .hero-stats { margin-left: 0; gap: 14px; flex-wrap: wrap; }
+      .form-grid { grid-template-columns: 1fr; }
+      .compare-drawer { height: auto; max-height: 55vh; }
+      .drawer-body { flex-direction: column; }
+      .compare-col { max-width: 100%; border-right: none; padding-right: 0; margin-right: 0; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    }
+
+    /* ── SECTOR GROUPS ── */
+    .sector-group { margin-bottom: 32px; }
+    .sector-group-header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--border);
+      margin-bottom: 14px; cursor: pointer;
+      transition: border-color .15s, box-shadow .15s;
+      position: relative; overflow: hidden;
+    }
+    .sector-group-header:hover { border-color: rgba(108,99,255,.4); box-shadow: 0 2px 12px rgba(0,0,0,.22); }
+    .sector-group-header::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px; background: var(--sector-color, var(--accent));
+    }
+    .sector-group-icon {
+      width: 36px; height: 36px; border-radius: 9px;
+      display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+    }
+    .sector-group-info { flex: 1; min-width: 0; }
+    .sector-group-name { font-size: 14px; font-weight: 700; color: var(--text); }
+    .sector-group-count { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .sector-group-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .sector-note-badge {
+      font-size: 10.5px; padding: 2px 8px; border-radius: 10px;
+      background: rgba(0,212,170,.1); border: 1px solid rgba(0,212,170,.2);
+      color: var(--accent2); font-weight: 600; white-space: nowrap;
+    }
+    .sector-notes-panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px;
+    }
+    .sector-notes-panel-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--text-muted); margin-bottom: 10px; }
+    .sector-notes-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .sector-note-item {
+      background: var(--surface2); border-left: 3px solid var(--accent2);
+      border-radius: 0 7px 7px 0; padding: 8px 11px;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .sector-note-body { flex: 1; min-width: 0; }
+    .sector-note-text { font-size: 12.5px; color: var(--text-dim); line-height: 1.55; white-space: pre-wrap; }
+    .sector-note-date { font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+    .sector-notes-empty { font-size: 12px; color: var(--text-muted); font-style: italic; padding: 2px 0 8px; }
+    .sector-note-add { display: flex; gap: 8px; align-items: flex-end; padding-top: 10px; border-top: 1px solid var(--border); }
+    .sector-note-add textarea {
+      flex: 1; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 7px; color: var(--text); font-size: 12.5px;
+      padding: 7px 10px; outline: none; font-family: inherit;
+      transition: border-color .15s; resize: none; min-height: 54px;
+    }
+    .sector-note-add textarea:focus { border-color: var(--accent); }
+
+    /* ── VIEW TOGGLE ── */
+    .view-toggle { display: flex; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+    .view-toggle-btn {
+      padding: 4px 10px; border-radius: 6px; font-size: 11.5px;
+      border: none; background: none; color: var(--text-muted);
+      cursor: pointer; transition: all .15s; font-weight: 500;
+    }
+    .view-toggle-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="back-btn" href="index.html">
+    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+    Home
+  </a>
+  <a class="logo" href="#">
+    <div class="logo-icon">📈</div>
+    <span class="logo-text">Stock Repo</span>
+  </a>
+  <div class="search-wrap">
+    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input id="search" type="text" placeholder="Search ticker, name, tags…" autocomplete="off" />
+  </div>
+  <div class="header-chips">
+    <button class="filter-chip active" data-filter="all">All</button>
+    <button class="filter-chip" data-filter="stock">Stocks</button>
+    <button class="filter-chip" data-filter="etf">ETFs</button>
+    <button class="filter-chip" data-filter="watchlist">Watchlist ★</button>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost btn-refresh" id="btn-refresh" onclick="fetchPrices()">
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+      Prices
+    </button>
+    <button class="btn btn-primary" onclick="openModal()">
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Add Entry
+    </button>
+  </div>
+</header>
+
+<main id="main-wrap">
+  <div class="hero">
+    <div class="hero-content">
+      <h1>Your Investment Thesis</h1>
+      <p>Track stocks, ETFs, and sectors you find interesting. Capture conviction and reasoning before the market moves.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total</div></div>
+      <div class="stat"><div class="stat-num" id="stat-stocks">0</div><div class="stat-label">Stocks</div></div>
+      <div class="stat"><div class="stat-num" id="stat-etfs">0</div><div class="stat-label">ETFs</div></div>
+      <div class="stat"><div class="stat-num" id="stat-sectors">0</div><div class="stat-label">Sectors</div></div>
+    </div>
+  </div>
+
+  <div class="browser-section">
+    <div class="browser-label">Sectors</div>
+    <div class="pill-row" id="sector-pills"></div>
+  </div>
+  <div class="browser-section" id="theme-browser" style="display:none">
+    <div class="browser-label">Themes &amp; Niches</div>
+    <div class="pill-row" id="theme-pills"></div>
+  </div>
+
+  <div class="controls-bar">
+    <span class="sort-label">Sort by</span>
+    <select id="sort-by">
+      <option value="date">Date Added</option>
+      <option value="ticker">Ticker</option>
+      <option value="conviction">Conviction</option>
+      <option value="name">Name</option>
+    </select>
+    <button class="btn btn-ghost btn-sm" id="btn-sort-dir">↓</button>
+    <div class="view-toggle">
+      <button class="view-toggle-btn active" id="btn-view-grouped" onclick="setView(true)">⊞ Sectors</button>
+      <button class="view-toggle-btn" id="btn-view-flat" onclick="setView(false)">⊟ Grid</button>
+    </div>
+    <span class="results-count" id="results-count"></span>
+  </div>
+
+  <div id="stock-grid"></div>
+  <div class="empty" id="empty">
+    <div class="empty-icon">📊</div>
+    <div class="empty-msg">No entries match your filters.</div>
+    <button class="btn btn-primary" style="margin-top:8px" onclick="openModal()">Add your first stock</button>
+  </div>
+</main>
+
+<!-- COMPARISON DRAWER -->
+<div class="compare-drawer" id="compare-drawer">
+  <div class="drawer-header">
+    <span class="drawer-title">Comparing <span id="compare-count">0</span> items</span>
+    <button class="btn btn-ghost btn-sm" onclick="clearCompare()">Clear All</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="overlay" id="overlay" onclick="closeModalOnBg(event)">
+  <div class="modal">
+    <h2 id="modal-title">Add Entry</h2>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Icon</label>
+        <div class="emoji-row" id="emoji-row"></div>
+      </div>
+      <div class="form-group">
+        <label>Ticker <span class="req">*</span></label>
+        <input id="f-ticker" type="text" placeholder="AAPL" style="font-weight:700;letter-spacing:.5px;text-transform:uppercase" />
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="f-type">
+          <option value="stock">Stock</option>
+          <option value="etf">ETF</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Company / Fund Name</label>
+        <input id="f-name" type="text" placeholder="Apple Inc." />
+      </div>
+      <div class="form-group">
+        <label>Sector</label>
+        <select id="f-sector"></select>
+      </div>
+      <div class="form-group">
+        <label>Theme / Niche</label>
+        <input id="f-theme" type="text" placeholder="AI &amp; Machine Learning" list="theme-list" />
+        <datalist id="theme-list"></datalist>
+      </div>
+      <div class="form-group">
+        <label>Conviction</label>
+        <select id="f-conviction">
+          <option value="">— None —</option>
+          <option value="high">High ★★★</option>
+          <option value="medium">Medium ★★</option>
+          <option value="low">Low ★</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>&nbsp;</label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="f-watchlist" />
+          Add to Watchlist ★
+        </label>
+      </div>
+      <div class="form-group full">
+        <label>Personal Thesis</label>
+        <textarea id="f-thesis" placeholder="Why do you find this interesting?" style="min-height:80px"></textarea>
+      </div>
+      <div class="form-group full">
+        <label>Tags (comma separated)</label>
+        <input id="f-tags" type="text" placeholder="AI, Dividend, Moat, Growth…" />
+      </div>
+      <div class="form-group full">
+        <label>Research Link</label>
+        <input id="f-url" type="text" placeholder="https://…" />
+      </div>
+      <div class="form-group">
+        <label>P/E Ratio</label>
+        <input id="f-pe" type="text" placeholder="29x" />
+      </div>
+      <div class="form-group">
+        <label>Market Cap</label>
+        <input id="f-marketcap" type="text" placeholder="$2.9T" />
+      </div>
+      <div class="form-group" id="row-dividend">
+        <label>Dividend Yield</label>
+        <input id="f-dividend" type="text" placeholder="0.52%" />
+      </div>
+      <div class="form-group" id="row-expense" style="display:none">
+        <label>Expense Ratio</label>
+        <input id="f-expense" type="text" placeholder="0.03%" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEntry()">Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTES MODAL -->
+<div class="overlay" id="notes-overlay" onclick="closeNotesModalOnBg(event)">
+  <div class="modal" style="max-width:460px">
+    <h2 id="notes-title">Notes</h2>
+    <div class="notes-list" id="notes-list"></div>
+    <div class="form-group">
+      <label>New Note</label>
+      <textarea id="f-note" placeholder="What's on your mind about this one?" style="min-height:60px"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeNotesModal()">Close</button>
+      <button class="btn btn-primary" onclick="addNote()">Add Note</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONSTANTS ──────────────────────────────────────────────────────────────
+const SECTORS = [
+  { id:'tech',       name:'Technology',             icon:'💻', color:'#6c63ff' },
+  { id:'health',     name:'Health Care',            icon:'🏥', color:'#00d4aa' },
+  { id:'finance',    name:'Financials',             icon:'🏦', color:'#3b82f6' },
+  { id:'consumer_d', name:'Consumer Discretionary', icon:'🛍️', color:'#ec4899' },
+  { id:'consumer_s', name:'Consumer Staples',       icon:'🛒', color:'#f59e0b' },
+  { id:'energy',     name:'Energy',                 icon:'⚡', color:'#ef4444' },
+  { id:'industrial', name:'Industrials',            icon:'🏭', color:'#8b5cf6' },
+  { id:'materials',  name:'Materials',              icon:'⛏️', color:'#d97706' },
+  { id:'realestate', name:'Real Estate',            icon:'🏠', color:'#10b981' },
+  { id:'utilities',  name:'Utilities',              icon:'💡', color:'#06b6d4' },
+  { id:'comms',      name:'Communication Svcs',     icon:'📡', color:'#f43f5e' },
+  { id:'etf',        name:'ETF / Multi-Sector',     icon:'📦', color:'#a78bfa' },
+];
+
+const EMOJIS = ['📈','📉','💹','🏦','🏭','💻','🏥','⚡','🛍️','🛒','🏠','📡',
+                '💡','⛏️','🚀','🤖','🌐','💊','🔋','🚗','✈️','🌊','🔬','💎',
+                '📦','🧠','⚗️','🏗️','🌱','💰'];
+
+const CONV = {
+  high:   { stars:'★★★', label:'High Conviction',   cls:'conviction-high' },
+  medium: { stars:'★★',  label:'Medium Conviction', cls:'conviction-medium' },
+  low:    { stars:'★',   label:'Low Conviction',    cls:'conviction-low' },
+  '':     { stars:'',    label:'',                  cls:'' },
+};
+
+const ICON_GRADIENTS = {
+  tech:       'linear-gradient(135deg,#6c63ff,#a78bfa)',
+  health:     'linear-gradient(135deg,#00d4aa,#059669)',
+  finance:    'linear-gradient(135deg,#3b82f6,#1d4ed8)',
+  consumer_d: 'linear-gradient(135deg,#ec4899,#be185d)',
+  consumer_s: 'linear-gradient(135deg,#f59e0b,#d97706)',
+  energy:     'linear-gradient(135deg,#ef4444,#b91c1c)',
+  industrial: 'linear-gradient(135deg,#8b5cf6,#6d28d9)',
+  materials:  'linear-gradient(135deg,#d97706,#92400e)',
+  realestate: 'linear-gradient(135deg,#10b981,#065f46)',
+  utilities:  'linear-gradient(135deg,#06b6d4,#0369a1)',
+  comms:      'linear-gradient(135deg,#f43f5e,#9f1239)',
+  etf:        'linear-gradient(135deg,#a78bfa,#7c3aed)',
+};
+
+const DEFAULT_ENTRIES = [
+  { id:1, type:'stock', ticker:'AAPL', name:'Apple Inc.', sector:'tech', theme:'Consumer Tech',
+    thesis:'Dominant ecosystem with high switching costs. Services growing fast with strong margins.',
+    tags:['AI','Moat','Dividend'], conviction:'high',
+    pe:'29x', marketCap:'$2.9T', dividend:'0.52%', expenseRatio:'',
+    icon:'💻', url:'https://finance.yahoo.com/quote/AAPL', date:'2026-05-23', watchlist:true, notes:[] },
+  { id:2, type:'etf', ticker:'VOO', name:'Vanguard S&P 500 ETF', sector:'etf', theme:'Broad Market',
+    thesis:'Core holding. Broad market exposure at near-zero cost. Ride long-term compounding.',
+    tags:['Index','Core','Low Cost'], conviction:'high',
+    pe:'', marketCap:'$600B', dividend:'1.3%', expenseRatio:'0.03%',
+    icon:'📦', url:'https://finance.yahoo.com/quote/VOO', date:'2026-05-23', watchlist:false, notes:[] },
+];
+
+const STORAGE_KEY = 'stocks_repo';
+const PRICES_KEY  = 'stocks_prices';
+const PRICE_TTL        = 15 * 60 * 1000;
+const SECTOR_NOTES_KEY = 'stocks_sector_notes';
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+let entries = [];
+let editId = null;
+let notesId = null;
+let compareSet = new Set();
+let typeFilter = 'all';
+let activeSector = null;
+let activeTheme = null;
+let sortBy = 'date';
+let sortAsc = false;
+let prices = {};
+let sectorNotes = {};
+let sectorNotesOpen = new Set(); // tracks which sector note panels are expanded
+let groupedView = true;          // default: grouped under sector headers
+
+// ── STORAGE ───────────────────────────────────────────────────────────────
+function loadEntries() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    let list = raw ? JSON.parse(raw) : [...DEFAULT_ENTRIES];
+    list = list.map(e => ({ notes:[], ...e }));
+    if (!list.find(e => e.id === 1)) { list = [DEFAULT_ENTRIES[0], ...list]; saveEntries(list); }
+    if (!list.find(e => e.id === 2)) { list = [DEFAULT_ENTRIES[1], ...list]; saveEntries(list); }
+    return list;
+  } catch { return [...DEFAULT_ENTRIES]; }
+}
+function saveEntries(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+function loadPrices() {
+  try { return JSON.parse(localStorage.getItem(PRICES_KEY) || '{}'); } catch { return {}; }
+}
+function savePrices(p) { localStorage.setItem(PRICES_KEY, JSON.stringify(p)); }
+function loadSectorNotes() {
+  try { return JSON.parse(localStorage.getItem(SECTOR_NOTES_KEY) || '{}'); } catch { return {}; }
+}
+function saveSectorNotes() { localStorage.setItem(SECTOR_NOTES_KEY, JSON.stringify(sectorNotes)); }
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function getSector(id) { return SECTORS.find(s => s.id === id) || SECTORS[SECTORS.length-1]; }
+function relDate(iso) {
+  if (!iso) return '';
+  const d = Math.floor((Date.now() - new Date(iso)) / 86400000);
+  if (d === 0) return 'Today'; if (d === 1) return 'Yesterday';
+  if (d < 7) return d+'d ago'; if (d < 30) return Math.floor(d/7)+'w ago';
+  if (d < 365) return Math.floor(d/30)+'mo ago'; return Math.floor(d/365)+'y ago';
+}
+function showToast(msg, ms=2400) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+// ── PRICE FETCH ───────────────────────────────────────────────────────────
+async function fetchPrices() {
+  const tickers = [...new Set(entries.map(e => e.ticker))];
+  if (!tickers.length) return;
+  const btn = document.getElementById('btn-refresh');
+  btn.classList.add('loading'); btn.textContent = 'Fetching…';
+  try {
+    const url = 'https://corsproxy.io/?' + encodeURIComponent(
+      'https://query1.finance.yahoo.com/v7/finance/quote?symbols=' + tickers.join(',')
+    );
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const results = data?.quoteResponse?.result || [];
+    const now = Date.now();
+    results.forEach(q => {
+      prices[q.symbol] = { price: q.regularMarketPrice, change: q.regularMarketChangePercent, currency: q.currency||'USD', ts: now };
+    });
+    savePrices(prices);
+    showToast('Prices updated for ' + results.length + ' ticker' + (results.length!==1?'s':''));
+    render();
+  } catch(err) {
+    showToast('Could not fetch prices — check your connection.');
+  } finally {
+    btn.classList.remove('loading');
+    btn.innerHTML = '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg> Prices';
+  }
+}
+function getPriceHTML(ticker) {
+  const p = prices[ticker];
+  if (!p || p.price == null) return '';
+  const stale = (Date.now() - (p.ts||0)) > PRICE_TTL;
+  const sign = p.change >= 0 ? '+' : '';
+  const cls = p.change >= 0 ? 'price-up' : 'price-down';
+  const sym = p.currency === 'USD' ? '$' : (p.currency||'') + ' ';
+  const ts = new Date(p.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  return `<div class="price-row">
+    <span class="price-value">${esc(sym)}${p.price.toFixed(2)}</span>
+    <span class="price-change ${cls}">${sign}${p.change.toFixed(2)}%</span>
+    <span class="price-as-of">as of ${esc(ts)}${stale?' ⚠':''}</span>
+  </div>`;
+}
+
+// ── FILTER + SORT ─────────────────────────────────────────────────────────
+function filtered() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  let list = [...entries];
+  if (typeFilter === 'stock')     list = list.filter(e => e.type === 'stock');
+  else if (typeFilter === 'etf')  list = list.filter(e => e.type === 'etf');
+  else if (typeFilter === 'watchlist') list = list.filter(e => e.watchlist);
+  if (activeSector) list = list.filter(e => e.sector === activeSector);
+  if (activeTheme)  list = list.filter(e => (e.theme||'').toLowerCase() === activeTheme.toLowerCase());
+  if (q) list = list.filter(e =>
+    e.ticker.toLowerCase().includes(q) ||
+    e.name.toLowerCase().includes(q) ||
+    (e.theme||'').toLowerCase().includes(q) ||
+    (e.thesis||'').toLowerCase().includes(q) ||
+    (e.tags||[]).some(t => t.toLowerCase().includes(q))
+  );
+  const R = {high:3,medium:2,low:1,'':0};
+  list.sort((a,b) => {
+    let c = 0;
+    if (sortBy==='ticker') c = a.ticker.localeCompare(b.ticker);
+    else if (sortBy==='name') c = a.name.localeCompare(b.name);
+    else if (sortBy==='conviction') c = R[b.conviction]-R[a.conviction];
+    else c = (b.date||'').localeCompare(a.date||'');
+    return sortAsc ? -c : c;
+  });
+  return list;
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function render() {
+  const list = filtered();
+  updateStats();
+  renderSectorPills();
+  renderThemePills();
+  renderGrid(list);
+  renderCompareDrawer();
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent   = entries.length;
+  document.getElementById('stat-stocks').textContent  = entries.filter(e=>e.type==='stock').length;
+  document.getElementById('stat-etfs').textContent    = entries.filter(e=>e.type==='etf').length;
+  document.getElementById('stat-sectors').textContent = new Set(entries.map(e=>e.sector)).size;
+}
+
+function renderSectorPills() {
+  const el = document.getElementById('sector-pills');
+  const all = `<button class="sector-pill${!activeSector?' active':''}" onclick="selectSector(null)" style="--pill-color:var(--accent)">All Sectors <span class="pill-count">${entries.length}</span></button>`;
+  const pills = SECTORS.map(s => {
+    const n = entries.filter(e=>e.sector===s.id).length;
+    if (!n) return '';
+    const act = activeSector===s.id;
+    return `<button class="sector-pill${act?' active':''}" onclick="selectSector('${s.id}')" style="--pill-color:${s.color}">${s.icon} ${esc(s.name)} <span class="pill-count">${n}</span></button>`;
+  }).join('');
+  el.innerHTML = all + pills;
+}
+
+function renderThemePills() {
+  const themes = [...new Set(entries.map(e=>e.theme).filter(Boolean))].sort();
+  const browser = document.getElementById('theme-browser');
+  const el = document.getElementById('theme-pills');
+  if (!themes.length) { browser.style.display='none'; return; }
+  browser.style.display = '';
+  const all = `<button class="theme-pill${!activeTheme?' active':''}" onclick="selectTheme(null)">All Themes <span class="pill-count">${entries.length}</span></button>`;
+  const pills = themes.map(t => {
+    const n = entries.filter(e=>(e.theme||'')===t).length;
+    const act = activeTheme===t;
+    return `<button class="theme-pill${act?' active':''}" onclick="selectTheme(${JSON.stringify(t)})">🏷️ ${esc(t)} <span class="pill-count">${n}</span></button>`;
+  }).join('');
+  el.innerHTML = all + pills;
+}
+
+function cardHTML(e) {
+  const sec = getSector(e.sector);
+  const cv = CONV[e.conviction]||CONV[''];
+  const isCmp = compareSet.has(e.id);
+  const price = getPriceHTML(e.ticker);
+  const theme = e.theme ? `<div class="card-theme">🏷️ ${esc(e.theme)}</div>` : '';
+  const cvRow = cv.stars ? `<div class="conviction-row ${cv.cls}"><span>${cv.stars}</span><span>${esc(cv.label)}</span></div>` : '';
+  const thesis = e.thesis ? `<div class="stock-thesis">"${esc(e.thesis)}"</div>` : '';
+  const notes = e.notes||[];
+  const snippet = notes.length ? `<div class="note-snippet">📝 ${esc(notes[notes.length-1].text)}</div>` : '';
+  const ms = [];
+  if (e.pe) ms.push({l:'P/E',v:e.pe});
+  if (e.marketCap) ms.push({l:'MCap',v:e.marketCap});
+  if (e.expenseRatio) ms.push({l:'Exp.R',v:e.expenseRatio});
+  else if (e.dividend) ms.push({l:'Div',v:e.dividend});
+  const metrics = ms.length ? `<div class="stock-metrics">${ms.map(m=>`<div class="metric"><span class="metric-label">${esc(m.l)}</span><span class="metric-val">${esc(m.v)}</span></div>`).join('')}</div>` : '';
+  const tags = (e.tags||[]).length ? `<div class="card-tags">${(e.tags).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>` : '';
+  const link = e.url ? `<a class="btn-card" href="${esc(e.url)}" target="_blank" rel="noopener">↗</a>` : '';
+  const date = (e.date||'').slice(5).replace('-','/');
+  return `<div class="card${isCmp?' compare-selected':''}" id="card-${e.id}">
+    <div class="card-top">
+      <div class="card-icon" style="background:${ICON_GRADIENTS[e.sector]||ICON_GRADIENTS.etf}">${esc(e.icon||'📈')}</div>
+      <div class="card-meta">
+        <div class="stock-ticker-row">
+          <span class="stock-ticker">${esc(e.ticker)}</span>
+          <span class="type-badge type-${e.type}">${e.type==='etf'?'ETF':'Stock'}</span>
+        </div>
+        <div class="stock-name">${esc(e.name)}</div>
+        <div class="stock-sector"><span>${sec.icon}</span><span style="color:${sec.color};font-weight:600">${esc(sec.name)}</span></div>
+      </div>
+      <button class="btn-watchlist${e.watchlist?' active':''}" onclick="toggleWatchlist(${e.id})">${e.watchlist?'★':'☆'}</button>
+    </div>
+    ${theme}${cvRow}${price}${thesis}${snippet}${metrics}${tags}
+    <div class="card-footer">
+      <button class="btn-card" onclick="openModal(${e.id})">Edit</button>
+      <button class="btn-card" onclick="openNotesModal(${e.id})">Notes${notes.length?` (${notes.length})`:''}</button>
+      <button class="btn-card${isCmp?' compare-active':''}" onclick="toggleCompare(${e.id})">${isCmp?'✓ Comparing':'Compare'}</button>
+      ${link}
+      <span class="card-date">${esc(date)}</span>
+      <button class="btn-card btn-del" onclick="deleteEntry(${e.id})">✕</button>
+    </div>
+  </div>`;
+}
+
+function renderGroupedGrid(list) {
+  // Build a sector → entries map, preserving SECTORS display order
+  const grouped = {};
+  list.forEach(e => { if (!grouped[e.sector]) grouped[e.sector]=[]; grouped[e.sector].push(e); });
+  let html = '';
+  SECTORS.forEach(s => {
+    const items = grouped[s.id];
+    if (!items || !items.length) return;
+    const notes  = sectorNotes[s.id] || [];
+    const isOpen = sectorNotesOpen.has(s.id);
+    const chevron = isOpen ? '▲' : '▼';
+
+    // Sector header — full-width clickable bar with a colored left-border accent
+    html += `<div class="sector-group">
+      <div class="sector-group-header" style="--sector-color:${s.color}" onclick="toggleSectorNotes('${s.id}')">
+        <div class="sector-group-icon" style="background:${ICON_GRADIENTS[s.id]||ICON_GRADIENTS.etf}">${s.icon}</div>
+        <div class="sector-group-info">
+          <div class="sector-group-name">${esc(s.name)}</div>
+          <div class="sector-group-count">${items.length} ${items.length===1?'entry':'entries'}</div>
+        </div>
+        <div class="sector-group-right">
+          ${notes.length ? `<span class="sector-note-badge">📝 ${notes.length} note${notes.length!==1?'s':''}</span>` : ''}
+          <span style="font-size:13px;color:var(--text-muted)">${chevron}</span>
+        </div>
+      </div>`;
+
+    // Sector notes panel — shown when expanded
+    if (isOpen) {
+      html += `<div class="sector-notes-panel">
+        <div class="sector-notes-panel-title">Sector Notes — ${esc(s.name)}</div>
+        <div class="sector-notes-list">`;
+      if (!notes.length) {
+        html += `<div class="sector-notes-empty">No sector thoughts yet — add one below.</div>`;
+      } else {
+        html += notes.slice().reverse().map(n => `
+          <div class="sector-note-item">
+            <div class="sector-note-body">
+              <div class="sector-note-text">${esc(n.text)}</div>
+              <div class="sector-note-date">${esc(relDate(n.date.slice(0,10)))}</div>
+            </div>
+            <button class="btn-note-del" onclick="deleteSectorNote('${s.id}',${n.id})" title="Delete note">✕</button>
+          </div>`).join('');
+      }
+      html += `</div>
+        <div class="sector-note-add">
+          <textarea id="sector-note-input-${s.id}" placeholder="Your thoughts on ${esc(s.name)}…"></textarea>
+          <button class="btn btn-primary btn-sm" onclick="addSectorNote('${s.id}')">Add</button>
+        </div>
+      </div>`;
+    }
+
+    // Cards for this sector in the standard responsive grid
+    html += `<div class="grid">${items.map(e=>cardHTML(e)).join('')}</div>
+    </div>`;
+  });
+  return html;
+}
+
+function renderGrid(list) {
+  const container = document.getElementById('stock-grid');
+  const empty     = document.getElementById('empty');
+  if (!list.length) {
+    container.className = 'grid'; container.innerHTML = '';
+    empty.classList.add('visible');
+  } else {
+    empty.classList.remove('visible');
+    if (groupedView) {
+      // Remove grid class so sector-group children span full width
+      container.className = '';
+      container.innerHTML = renderGroupedGrid(list);
+    } else {
+      container.className = 'grid';
+      container.innerHTML = list.map(e=>cardHTML(e)).join('') +
+        `<div class="card card-add" onclick="openModal()"><div class="card-add-inner"><div class="card-add-icon">＋</div><span>Add entry</span></div></div>`;
+    }
+  }
+  document.getElementById('results-count').textContent =
+    list.length===entries.length ? `${list.length} entries` : `${list.length} of ${entries.length}`;
+}
+
+// ── COMPARE ───────────────────────────────────────────────────────────────
+function toggleCompare(id) {
+  if (compareSet.has(id)) { compareSet.delete(id); }
+  else { if (compareSet.size>=3){showToast('Max 3 items at once.');return;} compareSet.add(id); }
+  render();
+}
+function clearCompare() { compareSet.clear(); render(); }
+function renderCompareDrawer() {
+  const drawer = document.getElementById('compare-drawer');
+  const n = compareSet.size;
+  document.getElementById('compare-count').textContent = n;
+  drawer.classList.toggle('open', n>=2);
+  document.getElementById('main-wrap').classList.toggle('has-drawer', n>=2);
+  if (n<2) return;
+  const cols = [...compareSet].map(id => {
+    const e = entries.find(x=>x.id===id); if (!e) return '';
+    const sec = getSector(e.sector);
+    const cv = CONV[e.conviction]||CONV[''];
+    const p = prices[e.ticker];
+    const rows = [
+      ['Type',      e.type==='etf'?'ETF':'Stock'],
+      ['Sector',    sec.icon+' '+sec.name],
+      ...(e.theme?[['Theme',e.theme]]:[]),
+      ['Conviction', cv.label||'—'],
+      ...(p?[['Price','$'+p.price.toFixed(2)+' ('+(p.change>=0?'+':'')+p.change.toFixed(2)+'%)']]:[]),
+      ['P/E',       e.pe||'—'],
+      ['Mkt Cap',   e.marketCap||'—'],
+      ...(e.type==='etf'&&e.expenseRatio?[['Exp. Ratio',e.expenseRatio]]:[['Dividend',e.dividend||'—']]),
+      ['Tags',      (e.tags||[]).join(', ')||'—'],
+      ['Thesis',    e.thesis?(e.thesis.slice(0,80)+(e.thesis.length>80?'…':'')):' —'],
+    ].map(([l,v])=>`<div class="compare-row"><span class="compare-row-label">${esc(l)}</span><span class="compare-row-val">${esc(v)}</span></div>`).join('');
+    return `<div class="compare-col"><div class="compare-col-header"><div class="compare-ticker">${esc(e.icon)} ${esc(e.ticker)}</div><div class="compare-name">${esc(e.name)}</div></div>${rows}</div>`;
+  }).join('');
+  document.getElementById('drawer-body').innerHTML = cols;
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────────────────
+function toggleWatchlist(id) {
+  const e = entries.find(x=>x.id===id); if (!e) return;
+  e.watchlist = !e.watchlist; saveEntries(entries); render();
+}
+function deleteEntry(id) {
+  if (!confirm('Remove this entry?')) return;
+  compareSet.delete(id);
+  entries = entries.filter(e=>e.id!==id);
+  saveEntries(entries); render();
+}
+function selectSector(id) { activeSector = activeSector===id?null:id; render(); }
+function selectTheme(t)   { activeTheme  = activeTheme===t?null:t;   render(); }
+
+// ── VIEW TOGGLE ───────────────────────────────────────────────────────────
+function setView(grouped) {
+  groupedView = grouped;
+  document.getElementById('btn-view-grouped').classList.toggle('active', grouped);
+  document.getElementById('btn-view-flat').classList.toggle('active', !grouped);
+  render();
+}
+
+// ── SECTOR NOTES ──────────────────────────────────────────────────────────
+function toggleSectorNotes(id) {
+  if (sectorNotesOpen.has(id)) sectorNotesOpen.delete(id); else sectorNotesOpen.add(id);
+  render();
+}
+function addSectorNote(sectorId) {
+  const ta = document.getElementById('sector-note-input-' + sectorId);
+  const text = (ta?.value || '').trim();
+  if (!text) { showToast('Note cannot be empty.'); return; }
+  if (!sectorNotes[sectorId]) sectorNotes[sectorId] = [];
+  sectorNotes[sectorId].push({ id: Date.now(), text, date: new Date().toISOString() });
+  saveSectorNotes(); showToast('Sector note added.'); render();
+}
+function deleteSectorNote(sectorId, noteId) {
+  if (!sectorNotes[sectorId]) return;
+  sectorNotes[sectorId] = sectorNotes[sectorId].filter(n => n.id !== noteId);
+  saveSectorNotes(); render();
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────
+function buildEmojiRow() {
+  document.getElementById('emoji-row').innerHTML = EMOJIS.map(e=>
+    `<button class="emoji-btn" data-emoji="${e}" onclick="selectEmoji(this)">${e}</button>`).join('');
+}
+function selectEmoji(btn) { document.querySelectorAll('.emoji-btn').forEach(b=>b.classList.remove('selected')); btn.classList.add('selected'); }
+function setEmoji(icon) { document.querySelectorAll('.emoji-btn').forEach(b=>b.classList.toggle('selected',b.dataset.emoji===icon)); }
+function buildSectorOpts() {
+  document.getElementById('f-sector').innerHTML = SECTORS.map(s=>`<option value="${s.id}">${s.icon} ${s.name}</option>`).join('');
+}
+function updateThemeList() {
+  document.getElementById('theme-list').innerHTML =
+    [...new Set(entries.map(e=>e.theme).filter(Boolean))].sort().map(t=>`<option value="${esc(t)}">`).join('');
+}
+function toggleEtfFields(t) {
+  document.getElementById('row-expense').style.display = t==='etf'?'':'none';
+  document.getElementById('row-dividend').style.display= t==='etf'?'none':'';
+}
+
+function openModal(id=null) {
+  editId = id; updateThemeList();
+  document.getElementById('modal-title').textContent = id?'Edit Entry':'Add Entry';
+  if (id) {
+    const e = entries.find(x=>x.id===id); if (!e) return;
+    document.getElementById('f-ticker').value     = e.ticker;
+    document.getElementById('f-name').value       = e.name;
+    document.getElementById('f-type').value       = e.type;
+    document.getElementById('f-sector').value     = e.sector;
+    document.getElementById('f-theme').value      = e.theme||'';
+    document.getElementById('f-conviction').value = e.conviction;
+    document.getElementById('f-watchlist').checked= e.watchlist;
+    document.getElementById('f-thesis').value     = e.thesis||'';
+    document.getElementById('f-tags').value       = (e.tags||[]).join(', ');
+    document.getElementById('f-url').value        = e.url||'';
+    document.getElementById('f-pe').value         = e.pe||'';
+    document.getElementById('f-marketcap').value  = e.marketCap||'';
+    document.getElementById('f-dividend').value   = e.dividend||'';
+    document.getElementById('f-expense').value    = e.expenseRatio||'';
+    setEmoji(e.icon||'📈'); toggleEtfFields(e.type);
+  } else {
+    ['f-ticker','f-name','f-theme','f-thesis','f-tags','f-url','f-pe','f-marketcap','f-dividend','f-expense'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('f-type').value='stock'; document.getElementById('f-sector').value='tech';
+    document.getElementById('f-conviction').value=''; document.getElementById('f-watchlist').checked=false;
+    setEmoji('📈'); toggleEtfFields('stock');
+  }
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('f-ticker').focus(), 60);
+}
+function closeModal() { document.getElementById('overlay').classList.remove('open'); editId=null; }
+function closeModalOnBg(e) { if (e.target===document.getElementById('overlay')) closeModal(); }
+
+function saveEntry() {
+  const ticker = document.getElementById('f-ticker').value.trim().toUpperCase();
+  if (!ticker) { showToast('Ticker symbol is required.'); return; }
+  const icon = document.querySelector('#emoji-row .emoji-btn.selected')?.dataset.emoji||'📈';
+  const tags = document.getElementById('f-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const type = document.getElementById('f-type').value;
+  const orig = editId ? entries.find(e=>e.id===editId) : null;
+  const entry = {
+    id: editId??Date.now(), type, ticker,
+    name:        document.getElementById('f-name').value.trim(),
+    sector:      document.getElementById('f-sector').value,
+    theme:       document.getElementById('f-theme').value.trim(),
+    thesis:      document.getElementById('f-thesis').value.trim(),
+    tags, conviction: document.getElementById('f-conviction').value,
+    pe:          document.getElementById('f-pe').value.trim(),
+    marketCap:   document.getElementById('f-marketcap').value.trim(),
+    dividend:    type==='etf'?'':document.getElementById('f-dividend').value.trim(),
+    expenseRatio:type==='etf'?document.getElementById('f-expense').value.trim():'',
+    icon, url:   document.getElementById('f-url').value.trim(),
+    date:        orig?orig.date:new Date().toISOString().slice(0,10),
+    watchlist:   document.getElementById('f-watchlist').checked,
+    notes:       orig?(orig.notes||[]):[],
+  };
+  if (editId) { const i=entries.findIndex(e=>e.id===editId); if(i>-1) entries[i]=entry; }
+  else entries.unshift(entry);
+  saveEntries(entries); closeModal();
+  showToast((editId?ticker+' updated.':ticker+' added.')); render();
+}
+
+// ── NOTES ─────────────────────────────────────────────────────────────────
+function openNotesModal(id) {
+  notesId = id;
+  const e = entries.find(x=>x.id===id); if (!e) return;
+  document.getElementById('notes-title').textContent = `Notes: ${e.ticker}${e.name?' — '+e.name:''}`;
+  document.getElementById('f-note').value = '';
+  renderNotes(e);
+  document.getElementById('notes-overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('f-note').focus(), 60);
+}
+function closeNotesModal() { document.getElementById('notes-overlay').classList.remove('open'); notesId=null; }
+function closeNotesModalOnBg(e) { if (e.target===document.getElementById('notes-overlay')) closeNotesModal(); }
+
+function renderNotes(entry) {
+  const notes = (entry.notes||[]).slice().reverse();
+  const list = document.getElementById('notes-list');
+  if (!notes.length) { list.innerHTML='<div class="notes-empty">No notes yet — add one below.</div>'; return; }
+  list.innerHTML = notes.map(n=>`
+    <div class="note-item">
+      <div class="note-item-header">
+        <span class="note-date">${esc(relDate(n.date.slice(0,10)))}, ${esc(new Date(n.date).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</span>
+        <button class="btn-note-del" onclick="deleteNote(${entry.id},${n.id})">✕</button>
+      </div>
+      <div class="note-text">${esc(n.text)}</div>
+    </div>`).join('');
+}
+function addNote() {
+  const text = document.getElementById('f-note').value.trim();
+  if (!text) { showToast('Note cannot be empty.'); return; }
+  const e = entries.find(x=>x.id===notesId); if (!e) return;
+  if (!e.notes) e.notes=[];
+  e.notes.push({id:Date.now(), text, date:new Date().toISOString()});
+  saveEntries(entries); document.getElementById('f-note').value='';
+  renderNotes(e); render(); showToast('Note added.');
+}
+function deleteNote(entryId, noteId) {
+  const e = entries.find(x=>x.id===entryId); if (!e) return;
+  e.notes = (e.notes||[]).filter(n=>n.id!==noteId);
+  saveEntries(entries); renderNotes(e); render();
+}
+
+// ── EVENT WIRING ──────────────────────────────────────────────────────────
+document.getElementById('search').addEventListener('input', render);
+document.querySelectorAll('.filter-chip[data-filter]').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active'); typeFilter = chip.dataset.filter; render();
+  });
+});
+document.getElementById('sort-by').addEventListener('change', e=>{ sortBy=e.target.value; render(); });
+document.getElementById('btn-sort-dir').addEventListener('click', ()=>{
+  sortAsc=!sortAsc; document.getElementById('btn-sort-dir').textContent=sortAsc?'↑':'↓'; render();
+});
+document.getElementById('f-type').addEventListener('change', e=>toggleEtfFields(e.target.value));
+document.addEventListener('keydown', e=>{
+  if (e.key==='/' && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA') {
+    e.preventDefault(); document.getElementById('search').focus();
+  }
+  if (e.key==='Escape') { closeModal(); closeNotesModal(); if(compareSet.size) clearCompare(); }
+});
+
+// ── BOOT ──────────────────────────────────────────────────────────────────
+buildEmojiRow();
+buildSectorOpts();
+entries     = loadEntries();
+prices      = loadPrices();
+sectorNotes = loadSectorNotes();
+render();
+</script>
+</body>
+</html>
